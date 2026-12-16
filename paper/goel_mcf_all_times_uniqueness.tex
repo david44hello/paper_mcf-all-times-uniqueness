@@ -1,0 +1,1367 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,tabularx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do-}
+\g@addto@macro\UrlNoBreaks{\do\:}
+\makeatother
+
+\hypersetup{
+  pdftitle={Tangent Flows Are Unique at All Singular Times in Surface Mean Curvature Flow},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakoq}{6pt}{6pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakoq}
+\newtheorem{openquestion}{Open Question}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\allowdisplaybreaks
+\raggedbottom
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\divop}{div}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\Rm}{Rm}
+\DeclareMathOperator{\inj}{inj}
+\DeclareMathOperator{\degop}{deg}
+\DeclareMathOperator{\dist}{dist}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\bR}{\mathbb{R}}
+\newcommand{\Eucl}{\mathrm{Eucl}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\sing}{\mathrm{sing}}
+\newcommand{\obs}{\mathrm{obs}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\weak}{\mathrm{weak}}
+\newcommand{\core}{\mathrm{core}}
+\newcommand{\slab}{\mathrm{slab}}
+\newcommand{\White}{\mathrm{White}}
+\newcommand{\curv}{\mathrm{curv}}
+\newcommand{\mon}{\mathrm{mon}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\cut}{\mathrm{cut}}
+\newcommand{\rate}{\mathrm{rate}}
+\newcommand{\res}{\mathrm{res}}
+\newcommand{\start}{\mathrm{start}}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\shift}{\mathrm{shift}}
+\newcommand{\win}{\mathrm{win}}
+\newcommand{\refsub}{\mathrm{ref}}
+\newcommand{\lag}{\mathrm{lag}}
+\newcommand{\abs}{\mathrm{abs}}
+\newcommand{\capsub}{\mathrm{cap}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+
+\title[Tangent Flows Are Unique at All Singular Times]{Tangent Flows Are Unique at All Singular Times in Surface Mean Curvature Flow}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 16, 2026. This version: December 16, 2026.}
+\subjclass[2020]{Primary 53E10; Secondary 53C44, 49Q15, 35K93}
+\keywords{mean curvature flow, tangent flow uniqueness, self-shrinker, Brakke flow, pseudolocality, \L{}ojasiewicz--Simon inequality, Riemannian three-manifold}
+
+\begin{document}
+
+\begin{abstract}
+Let $\cM$ be a bounded almost-regular mean curvature flow in $\bR^3$ that starts from a smooth compact connected embedded surface, such as the innermost flow, the outermost flow, or any non-fattening level-set flow. At every singular point and every singular time we prove that the backward tangent flow is unique in fixed ambient coordinates even after earlier neck-pinches or topological changes. We thus settle the backward part of the tangent-flow uniqueness conjecture without assuming that the round cylinder is the only shrinker with a cylindrical end. Our main tool is a graphical pseudolocality theorem for weak flows in curved metrics that we prove directly without Nash embedding. From it we derive polynomial convergence rates, smooth graphical convergence on slowly growing rescaled balls, and two-sided isolation of compact singularities. In complete bounded-geometry Riemannian three-manifolds we establish the same results whenever every tangent flow is smooth with multiplicity one and separated ends. Elementary steps of the proofs are verified in Lean 4.\footnotemark
+\end{abstract}
+
+\maketitle
+\stepcounter{footnote}
+\footnotetext{We verify the quantitative and measure-theoretic steps of the proofs unconditionally in Lean~4 from Lean's three standard axioms (Gaussian tails, shrinking-sphere barriers, diverging slab margins, Chebyshev regular-slice selection, polynomial rate recurrences, empty-collar Brakke subtraction, curved forcing, normal-coordinate cutoffs, all-endpoint Brakke upgrades, and two-dimensional interpolation), together with abstract metric-space assembly templates parameterized by explicit typed interfaces for the flow-level and cited inputs; the geometric flow arguments, varifold calculus, Schauder estimates, and cited regularity inputs remain in the paper. The pure-Mathlib core is checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32, and an extended companion module in the same repository builds from the same three standard axioms. Lean source: \url{https://github.com/david44hello/paper_mcf-all-times-uniqueness/tree/v1.14}}
+
+\section{Introduction}\label{sec:intro}
+
+Let $M_0$ be a smooth compact connected embedded surface without boundary in $\bR^3$, or in a complete smooth Riemannian three-manifold $(N^3, g)$ of bounded geometry. Past the first singular time $T_1$ classical smooth mean curvature flow breaks down, and we continue it through weak formulations such as an innermost flow $\cM^-$, an outermost flow $\cM^+$, a level-set flow, or a unit-regular integral Brakke flow~\cite{Bra78,Ilm94,Whi00}. In $\bR^3$ Bamler and Kleiner~\cite{BK24} proved Ilmanen's Multiplicity One Conjecture for bounded almost-regular flows $\cM$ and established the end structure of their blowups~\cite{Ilm95,Wan16a}. At any spacetime point $(x_0, t_0) \in \cM$ with $t_0 > \inf I$ every backward tangent flow is therefore of the form $\sqrt{-s}\, S$ ($s < 0$) with multiplicity one, where $S \subset \bR^3$ is a smooth connected properly embedded self-shrinker of finite genus and bounded geometry. Its ends are finite in number and pairwise separated, and each end is smoothly asymptotic to a regular cone or a round cylinder of radius $\sqrt{2}$.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{priorpale}{HTML}{D1FAE5}
+  \definecolor{priorborder}{HTML}{059669}
+  \definecolor{newdark}{HTML}{15803D}
+  \definecolor{openfill}{HTML}{CBD5E1}
+  \definecolor{openborder}{HTML}{334155}
+  \definecolor{openline}{HTML}{475569}
+  \definecolor{opentext}{HTML}{0F172A}
+  \definecolor{neutralbg}{HTML}{F8FAFC}
+  \definecolor{bordergray}{HTML}{64748B}
+  \definecolor{geomfill}{HTML}{BFDBFE}
+  \definecolor{geomedge}{HTML}{1D4ED8}
+  \definecolor{singred}{HTML}{DC2626}
+
+  \fill[priorpale] (0.15, 11.45) rectangle (0.52, 11.74);
+  \draw[priorborder, line width=0.7pt] (0.15, 11.45) rectangle (0.52, 11.74);
+  \node[anchor=west, font=\fontsize{7.2}{8.0}\selectfont] at (0.62, 11.595) {Previously known};
+
+  \fill[openfill] (3.95, 11.45) rectangle (4.32, 11.74);
+  \fill[pattern=north east lines, pattern color=openline!85] (3.95, 11.45) rectangle (4.32, 11.74);
+  \draw[openborder, dashed, line width=0.8pt] (3.95, 11.45) rectangle (4.32, 11.74);
+  \node[anchor=west, font=\fontsize{7.2}{8.0}\selectfont] at (4.42, 11.595) {Open (hatched)};
+
+  \fill[newdark] (7.25, 11.45) rectangle (7.62, 11.74);
+  \draw[newdark, line width=0.75pt] (7.25, 11.45) rectangle (7.62, 11.74);
+  \node[anchor=west, font=\fontsize{7.2}{8.0}\selectfont\bfseries, text=newdark] at (7.72, 11.595) {Proved in this paper (Theorems~\ref{thm:all-times}--\ref{thm:curved})};
+
+  \draw[bordergray, rounded corners=3pt, fill=neutralbg, line width=0.75pt] (0.00, 5.82) rectangle (15.60, 11.20);
+  \node[anchor=west, font=\fontsize{8.0}{8.8}\selectfont\bfseries] at (0.24, 10.90) {(a) Previously Known};
+
+  \draw[->, openline, line width=0.75pt] (3.95, 10.50) -- (14.80, 10.50);
+  \fill[geomedge] (4.05, 10.50) circle (1.7pt);
+  \node[anchor=south, font=\fontsize{6.0}{6.7}\selectfont, text=openline] at (4.05, 10.54) {$t=0$};
+  \fill[singred] (6.10, 10.50) circle (2.2pt);
+  \node[anchor=south, font=\fontsize{6.1}{6.8}\selectfont\bfseries, text=singred] at (6.10, 10.54) {$T_1$ (smooth before)};
+  \fill[singred] (9.15, 10.50) circle (2.2pt);
+  \fill[singred] (10.40, 10.50) circle (2.2pt);
+  \node[anchor=south, font=\fontsize{6.1}{6.8}\selectfont\bfseries, text=singred] at (9.80, 10.54) {$t_0 > T_1$ (weak flow past pinches)};
+  \fill[singred] (13.65, 10.50) circle (2.2pt);
+  \node[anchor=south, font=\fontsize{6.1}{6.8}\selectfont\bfseries, text=singred] at (13.65, 10.54) {curved $(N^3,g)$};
+
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (1.95, 10.02) {Self-Shrinker Model};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (5.85, 10.02) {First Singular Time $T_1$\\($\bR^3$, smooth before $T_1$)};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (9.80, 10.02) {All Singular Times $t_0 > 0$\\($\bR^3$, weak flow past $T_1$)};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (13.65, 10.02) {Curved $(N^3, g)$\\(mult.-1 shrinker tangents)};
+
+  \begin{scope}[shift={(0.65, 9.14)}]
+    \shade[ball color=geomfill, opacity=0.92] (0,0) circle (0.27);
+    \draw[geomedge, line width=0.65pt] (0,0) circle (0.27);
+    \draw[geomedge, line width=0.45pt] (-0.27,0) arc (180:360:0.27 and 0.09);
+    \draw[geomedge, dashed, line width=0.4pt] (0.27,0) arc (0:180:0.27 and 0.09);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 9.14) {Compact};
+  \fill[priorpale, rounded corners=2pt] (4.05, 8.82) rectangle (7.65, 9.46);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 8.82) rectangle (7.65, 9.46);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 9.14) {Unique~\cite{Sch14}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 8.82) rectangle (11.75, 9.46);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (7.85, 8.82) rectangle (11.75, 9.46);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (9.80, 9.14) {Unique~\cite{BK24,Sch14}};
+  \fill[priorpale, rounded corners=2pt] (11.95, 8.82) rectangle (15.38, 9.46);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (11.95, 8.82) rectangle (15.38, 9.46);
+  \node[font=\fontsize{6.6}{7.4}\selectfont, align=center] at (13.665, 9.14) {Smooth flows~\cite{HZ25}\\(weak past $T_1$: open)};
+
+  \begin{scope}[shift={(0.65, 8.32)}]
+    \fill[geomfill, opacity=0.85] (-0.30,-0.15) -- (0.30,-0.15) arc (-90:90:0.08 and 0.15) -- (-0.30,0.15) arc (90:270:0.08 and 0.15) -- cycle;
+    \draw[geomedge, line width=0.65pt] (-0.30,0.15) -- (0.30,0.15) (-0.30,-0.15) -- (0.30,-0.15);
+    \draw[geomedge, line width=0.55pt] (-0.30,0) ellipse (0.08 and 0.15);
+    \draw[geomedge, line width=0.55pt] (0.30,-0.15) arc (-90:90:0.08 and 0.15);
+    \draw[geomedge, dashed, line width=0.4pt] (0.30,0.15) arc (90:270:0.08 and 0.15);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 8.32) {Round Cylindrical};
+  \fill[priorpale, rounded corners=2pt] (4.05, 8.00) rectangle (7.65, 8.64);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 8.00) rectangle (7.65, 8.64);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 8.32) {Unique~\cite{CM15}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 8.00) rectangle (11.75, 8.64);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (7.85, 8.00) rectangle (11.75, 8.64);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (9.80, 8.32) {Unique~\cite{BK24,BL26,CM15}};
+  \fill[priorpale, rounded corners=2pt] (11.95, 8.00) rectangle (15.38, 8.64);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (11.95, 8.00) rectangle (15.38, 8.64);
+  \node[font=\fontsize{6.6}{7.4}\selectfont, align=center] at (13.665, 8.32) {Smooth flows~\cite{HZ25}\\(weak past $T_1$: open)};
+
+  \begin{scope}[shift={(0.65, 7.50)}]
+    \fill[geomfill, opacity=0.85] (-0.34,0.23) .. controls (-0.12,0.09) and (0.12,0.09) .. (0.34,0.23) -- (0.34,-0.23) .. controls (0.12,-0.09) and (-0.12,-0.09) .. (-0.34,-0.23) -- cycle;
+    \draw[geomedge, line width=0.65pt] (-0.34,0.23) .. controls (-0.12,0.09) and (0.12,0.09) .. (0.34,0.23);
+    \draw[geomedge, line width=0.65pt] (-0.34,-0.23) .. controls (-0.12,-0.09) and (0.12,-0.09) .. (0.34,-0.23);
+    \draw[geomedge, line width=0.5pt] (-0.34,0) ellipse (0.07 and 0.23);
+    \draw[geomedge, line width=0.5pt] (0.34,-0.23) arc (-90:90:0.07 and 0.23);
+    \draw[geomedge, dashed, line width=0.4pt] (0.34,0.23) arc (90:270:0.07 and 0.23);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 7.50) {Purely Conical};
+  \fill[priorpale, rounded corners=2pt] (4.05, 7.18) rectangle (7.65, 7.82);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 7.18) rectangle (7.65, 7.82);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 7.50) {Unique~\cite{CS21}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 7.18) rectangle (11.75, 7.82);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (7.85, 7.18) rectangle (11.75, 7.82);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (9.80, 7.50) {Unique~\cite{BK24,CS21}};
+  \fill[openfill, rounded corners=2pt] (11.95, 7.18) rectangle (15.38, 7.82);
+  \fill[pattern=north east lines, pattern color=openline!75, rounded corners=2pt] (11.95, 7.18) rectangle (15.38, 7.82);
+  \draw[openborder, dashed, rounded corners=2pt, line width=0.8pt] (11.95, 7.18) rectangle (15.38, 7.82);
+  \node[fill=white, fill opacity=0.92, text opacity=1, rounded corners=1.5pt, inner sep=1.8pt, font=\fontsize{6.9}{7.6}\selectfont\bfseries, text=opentext] at (13.665, 7.50) {Open};
+
+  \begin{scope}[shift={(0.65, 6.50)}]
+    \fill[geomfill, opacity=0.88] (-0.36,0.11) -- (-0.06,0.11) .. controls (0.08,0.11) and (0.20,0.19) .. (0.36,0.26) -- (0.36,-0.26) .. controls (0.20,-0.19) and (0.08,-0.11) .. (-0.06,-0.11) -- (-0.36,-0.11) -- cycle;
+    \draw[geomedge, line width=0.65pt] (-0.36,0.11) -- (-0.06,0.11) .. controls (0.08,0.11) and (0.20,0.19) .. (0.36,0.26);
+    \draw[geomedge, line width=0.65pt] (-0.36,-0.11) -- (-0.06,-0.11) .. controls (0.08,-0.11) and (0.20,-0.19) .. (0.36,-0.26);
+    \draw[geomedge, line width=0.5pt] (-0.36,0) ellipse (0.055 and 0.11);
+    \draw[geomedge, line width=0.5pt] (0.36,-0.26) arc (-90:90:0.07 and 0.26);
+    \draw[geomedge, dashed, line width=0.4pt] (0.36,0.26) arc (90:270:0.07 and 0.26);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{6.9}{7.6}\selectfont\bfseries, align=left] at (1.12, 6.50) {Non-cylindrical\\with a cyl.\ end};
+  \fill[priorpale, rounded corners=2pt] (4.05, 6.02) rectangle (7.65, 6.98);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 6.02) rectangle (7.65, 6.98);
+  \node[font=\fontsize{6.8}{7.6}\selectfont, align=center] at (5.85, 6.50) {Unique at $T_1$~\cite{OAI26}\\(smooth before $T_1$)};
+  \fill[openfill, rounded corners=2pt] (7.85, 6.02) rectangle (11.75, 6.98);
+  \fill[pattern=north east lines, pattern color=openline!75, rounded corners=2pt] (7.85, 6.02) rectangle (11.75, 6.98);
+  \draw[openborder, dashed, rounded corners=2pt, line width=0.85pt] (7.85, 6.02) rectangle (11.75, 6.98);
+  \node[fill=white, fill opacity=0.92, text opacity=1, rounded corners=1.5pt, inner sep=2.0pt, font=\fontsize{6.8}{7.5}\selectfont\bfseries, text=opentext, align=center] at (9.80, 6.50) {Open\\{\fontsize{6.3}{7.0}\selectfont\normalfont (all $t_0 > T_1$)}};
+  \fill[openfill, rounded corners=2pt] (11.95, 6.02) rectangle (15.38, 6.98);
+  \fill[pattern=north east lines, pattern color=openline!75, rounded corners=2pt] (11.95, 6.02) rectangle (15.38, 6.98);
+  \draw[openborder, dashed, rounded corners=2pt, line width=0.85pt] (11.95, 6.02) rectangle (15.38, 6.98);
+  \node[fill=white, fill opacity=0.92, text opacity=1, rounded corners=1.5pt, inner sep=2.0pt, font=\fontsize{6.8}{7.5}\selectfont\bfseries, text=opentext, align=center] at (13.665, 6.50) {Open\\{\fontsize{6.3}{7.0}\selectfont\normalfont (even at $T_1$)}};
+
+  \draw[bordergray, rounded corners=3pt, fill=neutralbg, line width=0.75pt] (0.00, 0.12) rectangle (15.60, 5.50);
+  \node[anchor=west, font=\fontsize{8.0}{8.8}\selectfont\bfseries, text=newdark] at (0.24, 5.20) {(b) This Paper (Theorems~\ref{thm:all-times}--\ref{thm:curved})};
+
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (1.95, 4.56) {Self-Shrinker Model};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (5.85, 4.56) {First Singular Time $T_1$\\($\bR^3$, smooth before $T_1$)};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (9.80, 4.56) {All Singular Times $t_0 > 0$\\($\bR^3$, weak flow past $T_1$)};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries, align=center] at (13.65, 4.56) {Curved $(N^3, g)$\\(mult.-1 shrinker tangents)};
+
+  \begin{scope}[shift={(0.65, 3.68)}]
+    \shade[ball color=geomfill, opacity=0.92] (0,0) circle (0.27);
+    \draw[geomedge, line width=0.65pt] (0,0) circle (0.27);
+    \draw[geomedge, line width=0.45pt] (-0.27,0) arc (180:360:0.27 and 0.09);
+    \draw[geomedge, dashed, line width=0.4pt] (0.27,0) arc (0:180:0.27 and 0.09);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 3.68) {Compact};
+  \fill[priorpale, rounded corners=2pt] (4.05, 3.34) rectangle (7.65, 4.02);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 3.34) rectangle (7.65, 4.02);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 3.68) {Unique~\cite{Sch14}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 3.68) rectangle (11.75, 4.02);
+  \fill[newdark, rounded corners=2pt] (7.85, 3.34) rectangle (11.75, 3.68);
+  \draw[newdark, rounded corners=2pt, line width=0.75pt] (7.85, 3.34) rectangle (11.75, 4.02);
+  \node[font=\fontsize{6.2}{6.8}\selectfont, align=center] at (9.80, 3.85) {Unique~\cite{BK24,Sch14}};
+  \node[font=\fontsize{5.9}{6.5}\selectfont\bfseries, text=white, align=center] at (9.80, 3.51) {+ 2-sided isolation (Thm.~\ref*{thm:rates})};
+  \fill[newdark, rounded corners=2pt] (11.95, 3.34) rectangle (15.38, 4.02);
+  \node[font=\fontsize{6.7}{7.5}\selectfont\bfseries, align=center, text=white] at (13.665, 3.68) {Weak flows + isolation\\{\fontsize{6.4}{7.1}\selectfont\normalfont (Thm.~\ref*{thm:curved})}};
+
+  \begin{scope}[shift={(0.65, 2.82)}]
+    \fill[geomfill, opacity=0.85] (-0.30,-0.15) -- (0.30,-0.15) arc (-90:90:0.08 and 0.15) -- (-0.30,0.15) arc (90:270:0.08 and 0.15) -- cycle;
+    \draw[geomedge, line width=0.65pt] (-0.30,0.15) -- (0.30,0.15) (-0.30,-0.15) -- (0.30,-0.15);
+    \draw[geomedge, line width=0.55pt] (-0.30,0) ellipse (0.08 and 0.15);
+    \draw[geomedge, line width=0.55pt] (0.30,-0.15) arc (-90:90:0.08 and 0.15);
+    \draw[geomedge, dashed, line width=0.4pt] (0.30,0.15) arc (90:270:0.08 and 0.15);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 2.82) {Round Cylindrical};
+  \fill[priorpale, rounded corners=2pt] (4.05, 2.50) rectangle (7.65, 3.14);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 2.50) rectangle (7.65, 3.14);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 2.82) {Unique~\cite{CM15}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 2.50) rectangle (11.75, 3.14);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (7.85, 2.50) rectangle (11.75, 3.14);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (9.80, 2.82) {Unique~\cite{BK24,BL26,CM15}};
+  \fill[newdark, rounded corners=2pt] (11.95, 2.50) rectangle (15.38, 3.14);
+  \node[font=\fontsize{6.7}{7.5}\selectfont\bfseries, align=center, text=white] at (13.665, 2.82) {Weak flows + rates\\{\fontsize{6.4}{7.1}\selectfont\normalfont (Thm.~\ref*{thm:curved})}};
+
+  \begin{scope}[shift={(0.65, 1.98)}]
+    \fill[geomfill, opacity=0.85] (-0.34,0.23) .. controls (-0.12,0.09) and (0.12,0.09) .. (0.34,0.23) -- (0.34,-0.23) .. controls (0.12,-0.09) and (-0.12,-0.09) .. (-0.34,-0.23) -- cycle;
+    \draw[geomedge, line width=0.65pt] (-0.34,0.23) .. controls (-0.12,0.09) and (0.12,0.09) .. (0.34,0.23);
+    \draw[geomedge, line width=0.65pt] (-0.34,-0.23) .. controls (-0.12,-0.09) and (0.12,-0.09) .. (0.34,-0.23);
+    \draw[geomedge, line width=0.5pt] (-0.34,0) ellipse (0.07 and 0.23);
+    \draw[geomedge, line width=0.5pt] (0.34,-0.23) arc (-90:90:0.07 and 0.23);
+    \draw[geomedge, dashed, line width=0.4pt] (0.34,0.23) arc (90:270:0.07 and 0.23);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont\bfseries] at (1.12, 1.98) {Purely Conical};
+  \fill[priorpale, rounded corners=2pt] (4.05, 1.66) rectangle (7.65, 2.30);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 1.66) rectangle (7.65, 2.30);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (5.85, 1.98) {Unique~\cite{CS21}};
+  \fill[priorpale, rounded corners=2pt] (7.85, 1.66) rectangle (11.75, 2.30);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (7.85, 1.66) rectangle (11.75, 2.30);
+  \node[font=\fontsize{6.9}{7.7}\selectfont, align=center] at (9.80, 1.98) {Unique~\cite{BK24,CS21}};
+  \fill[newdark, rounded corners=2pt] (11.95, 1.66) rectangle (15.38, 2.30);
+  \node[font=\fontsize{6.7}{7.5}\selectfont\bfseries, align=center, text=white] at (13.665, 1.98) {Unique + rates\\{\fontsize{6.4}{7.1}\selectfont\normalfont (Thm.~\ref*{thm:curved})}};
+
+  \begin{scope}[shift={(0.65, 0.90)}]
+    \fill[geomfill, opacity=0.88] (-0.36,0.11) -- (-0.06,0.11) .. controls (0.08,0.11) and (0.20,0.19) .. (0.36,0.26) -- (0.36,-0.26) .. controls (0.20,-0.19) and (0.08,-0.11) .. (-0.06,-0.11) -- (-0.36,-0.11) -- cycle;
+    \draw[newdark, line width=0.75pt] (-0.36,0.11) -- (-0.06,0.11) .. controls (0.08,0.11) and (0.20,0.19) .. (0.36,0.26);
+    \draw[newdark, line width=0.75pt] (-0.36,-0.11) -- (-0.06,-0.11) .. controls (0.08,-0.11) and (0.20,-0.19) .. (0.36,-0.26);
+    \draw[newdark, line width=0.55pt] (-0.36,0) ellipse (0.055 and 0.11);
+    \draw[newdark, line width=0.55pt] (0.36,-0.26) arc (-90:90:0.07 and 0.26);
+    \draw[newdark, dashed, line width=0.45pt] (0.36,0.26) arc (90:270:0.07 and 0.26);
+  \end{scope}
+  \node[anchor=west, font=\fontsize{6.9}{7.6}\selectfont\bfseries, text=newdark, align=left] at (1.12, 0.90) {Non-cylindrical\\with a cyl.\ end};
+  \fill[priorpale, rounded corners=2pt] (4.05, 0.42) rectangle (7.65, 1.38);
+  \draw[priorborder, rounded corners=2pt, line width=0.6pt] (4.05, 0.42) rectangle (7.65, 1.38);
+  \node[font=\fontsize{6.8}{7.6}\selectfont, align=center] at (5.85, 0.90) {Unique at $T_1$~\cite{OAI26}\\(smooth before $T_1$)};
+  \fill[newdark, rounded corners=2pt] (7.85, 0.42) rectangle (11.75, 1.38);
+  \node[font=\fontsize{6.8}{7.6}\selectfont\bfseries, align=center, text=white] at (9.80, 0.90) {Unique (Thm.~\ref*{thm:all-times})\\{\fontsize{6.4}{7.1}\selectfont\normalfont + rates (Thm.~\ref*{thm:rates})}};
+  \fill[newdark, rounded corners=2pt] (11.95, 0.42) rectangle (15.38, 1.38);
+  \node[font=\fontsize{6.8}{7.6}\selectfont\bfseries, align=center, text=white] at (13.665, 0.90) {Unique (Thm.~\ref*{thm:curved})\\{\fontsize{6.4}{7.1}\selectfont\normalfont (normal coords.)}};
+\end{tikzpicture}
+\caption{Tangent-flow uniqueness by self-shrinker end class in $\bR^3$ and curved three-manifolds $(N^3, g)$. \textbf{(a)}~Previously known results. In $\bR^3$ multiplicity one~\cite{BK24} and~\cite{BL26,CM15,CS21,Sch14} settle all singular times when the model is compact, round cylindrical, or purely conical; non-cylindrical shrinkers with a cylindrical end are known at $T_1$~\cite{OAI26}, yet $t_0 > T_1$ was open. No shrinker of this class is known (see~\cite[Problem~5.1]{Has25}). In curved manifolds Hirsch and Zhu~\cite{HZ25} settled smooth flows at compact or round-cylindrical models, while weak flows past $T_1$ and all non-compact non-cylindrical models were open. \textbf{(b)}~Here we prove tangent-flow uniqueness at every singular time $t_0 > 0$ in $\bR^3$ for every shrinker class (Theorem~\ref{thm:all-times}), derive polynomial rates and two-sided weak isolation at compact shrinkers (Theorem~\ref{thm:rates}), and extend every result to weak flows in curved three-manifolds of bounded geometry under multiplicity-one shrinker tangents (Theorem~\ref{thm:curved}).}
+\label{fig:architecture}
+\end{figure}
+
+In $\bR^3$ we already know that backward tangent flows are unique in fixed ambient coordinates whenever the multiplicity-one model $S$ is compact~\cite{Sch14}, round cylindrical~\cite{CM15,BL26}, or asymptotically conical~\cite{CS21}. For generic initial surfaces or mean-convex flows only compact and cylindrical models occur~\cite{CCMS24,Has25}. Together with~\cite{BK24} those results cover all singular times in $\bR^3$ for compact, round-cylindrical, and purely conical shrinkers, yet they leave open non-cylindrical smooth shrinkers that have at least one cylindrical end (and possibly conical ends too). For smooth compact connected embedded initial surfaces in $\bR^3$ uniqueness for that remaining class is known at the first singular time $T_1$~\cite{OAI26}, but every later singular time $t_0 > T_1$ was still open since the flow is then genuinely weak and may have crossed earlier singularities or topological changes.
+
+In curved three-manifolds $(N^3, g)$ Hirsch and Zhu~\cite{HZ25} proved uniqueness for smooth flows at compact and round-cylindrical models. Conical models and non-cylindrical models with a cylindrical end were open even at $T_1$, and weak flows past $T_1$ were open for every model. No non-cylindrical smooth embedded shrinker with a cylindrical end is currently known. Ilmanen asked whether the round cylinder is the only complete embedded self-shrinker with a cylindrical end~\cite[Problem~5.1]{Has25}, and Wang~\cite{Wan16b} proved that it is if the end approaches the cylinder to infinite order. If Problem~5.1 has an affirmative answer, then the results we cited above settle the conjecture that tangent flows are independent of the rescaling sequence~\cite[Conjecture~5.2]{Has25}, but here we treat every shrinker model at once and do not assume cylinder rigidity.
+
+In Theorem~\ref{thm:all-times} we prove the backward part of the tangent-flow uniqueness conjecture~\cite[Conjecture~5.2]{Has25} at every singular time in $\bR^3$ for every bounded almost-regular flow without assuming cylinder rigidity. In Theorem~\ref{thm:rates} we derive explicit polynomial convergence rates, smooth graphical convergence on slowly growing rescaled balls, and two-sided weak-flow isolation at compact singularities. In Theorem~\ref{thm:curved} we extend every conclusion to complete bounded-geometry Riemannian three-manifolds $(N^3, g)$ whenever tangent flows are smooth multiplicity-one shrinkers with separated ends. Our main tool is a curved-metric weak-flow graphical pseudolocality theorem that we prove directly without Nash embedding (Theorem~\ref{thm:pseudoloc}; Ilmanen, Neves, and Schulze~\cite[Remark~1.6(ii)--(iii)]{INS19} noted the flat Brakke case). From it we build a uniform finite-time comparison estimate over normalized shrinker families whose slab margins grow linearly with the comparison radius $R$ (Proposition~\ref{prop:comparison}). In Figure~\ref{fig:architecture} and Table~\ref{tab:results} we summarize what we prove.
+
+\begin{table}[t!]
+\centering
+\caption{Summary of the main results in this paper and their scope.}
+\label{tab:results}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Result} & \textbf{Ambient setting} & \textbf{Key hypothesis} & \textbf{Main conclusion} \\
+\midrule
+Theorem~\ref{thm:pseudoloc} & Local $(B_{2r}, g)$ & Unit-regular weak flow; initial Lipschitz graph & Smoothness, slope/height bounds~\eqref{eq:pseudoloc-graph}, no mass loss, intrinsic $C^m$ bounds~\eqref{eq:pseudoloc-curv} without Nash embedding \\
+\addlinespace[3pt]
+Proposition~\ref{prop:comparison} & Local $(B_{2R}, g)$ & Regular $C^1$ normal graph over a nearby shrinker on $B_R$ & Uniform finite-time $C^m$ comparison on $B_{(1-\zeta)R}$ with slab margins growing linearly with $R$ \\
+\addlinespace[3pt]
+Theorem~\ref{thm:all-times} & $\bR^3$, all $t_0 > 0$ & Bounded almost-regular flow ($\cM^\pm$, non-fattening level-set) & Unconditional backward tangent-flow uniqueness in fixed ambient coordinates and all-endpoint Brakke equality \\
+\addlinespace[3pt]
+Theorem~\ref{thm:rates} & $\bR^3$, all $t_0 > 0$ & Hypotheses of Theorem~\ref{thm:all-times} & Polynomial decay~\eqref{eq:rates-energy}--\eqref{eq:rates-ck}, smooth graph on slowly growing balls, two-sided weak isolation at compact models \\
+\addlinespace[3pt]
+Theorem~\ref{thm:curved} & Curved $(N^3, g)$ & Mult.-1 separated-end shrinker tangents & All conclusions of Theorems~\ref{thm:all-times} and~\ref{thm:rates} in geodesic normal coordinates \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Precise Statements of the Main Theorems}\label{subsec:main-theorems}
+
+In Section~\ref{sec:prelim} we define $\cM_\reg$, $\cT_\reg$, bounded almost-regular flows in $\bR^3$~\cite[Definition~2.6]{BK24}, and unit-regular weak set Brakke flows in $(N^3, g)$. Given a coordinate ball $B_{2r}(x)$ and an orthogonal splitting $\bR^3 = \bR^2 \times \bR$ with horizontal plane $P$ and vertical axis $e_3$, we set
+\[
+  C_r(x) := \big\{x + (w, z_3) \in \bR^2 \times \bR : |w| < r,\; |z_3| < r\big\}.
+\]
+We say that $\cN_0 \cap C_r(x)$ is a \emph{complete smooth multiplicity-one graph of Lipschitz constant $< \varepsilon$ passing through $x$} if $\cN_0 \cap C_r(x) = \{x + (w, f(w)) : |w| < r\}$ for a smooth function $f : B_r(0) \to (-r, r)$ that satisfies $f(0) = 0$ and $\sup_{B_r} |Df| < \varepsilon$, if $\mu_0 \llcorner C_r(x) = \cH^2_g \llcorner (\cN_0 \cap C_r(x))$, and if no other sheet of $\cN_0$ meets $C_r(x)$. At any later time $t > 0$ we call $\cN_t \cap C_{\delta r}(x)$ a \emph{complete smooth multiplicity-one graph over $B_{\delta r}(0)$} when $\cN_t \cap C_{\delta r}(x) = \{x + (w, f(w, t)) : |w| < \delta r\}$ and $\mu_t \llcorner C_{\delta r}(x) = \cH^2_g \llcorner (\cN_t \cap C_{\delta r}(x))$, though we do not require $f(0, t) = 0$.
+
+\begin{theorem}[Curved weak-flow graphical pseudolocality]\label{thm:pseudoloc}
+Fix an area-ratio bound $\Lambda < \infty$ and a target slope $\upsilon \in (0, 1/4)$. There exist positive constants $\varepsilon = \varepsilon(\Lambda, \upsilon)$, $\delta = \delta(\Lambda, \upsilon) \in (0, 1/16)$, and $\eta_0 = \eta_0(\Lambda, \upsilon)$ with the following property. Let $r > 0$, let $0 < T < \delta^2 r^2$, and let $g$ be a smooth Riemannian metric on $B_{2r}(x)$ satisfying $r^k |\nabla^k(g - g_\Eucl)| \le \eta_0$ on $B_{2r}(x)$ for $0 \le k \le 3$. Let $\cN$ be a unit-regular weak set Brakke flow in $(B_{2r}(x), g)$ over an interval $I$ containing $[0, T]$ whose backward tangent flows at interior support points of $\cN \cap (B_{r/4}(x) \times (0, T])$ are smooth properly embedded Euclidean self-shrinkers of finite integer multiplicity (automatic for bounded almost-regular flows in $\bR^3$ by~\cite[Theorem~1.2]{BK24}). Assume that:
+\begin{enumerate}
+  \item $\mu_t(B_\rho^g(p)) \le \Lambda \rho^2$ for all $p \in B_r(x)$, $0 < \rho \le r$, and $t \in [0, T]$;
+  \item every point of $\cN_0 \cap C_r(x)$ is a regular point of $\cN$;
+  \item $\cN_0 \cap C_r(x)$ is a complete smooth multiplicity-one graph over $B_r(0) \subset \bR^2$ passing through $x$ with Lipschitz constant $< \varepsilon$.
+\end{enumerate}
+Then $\cN$ is a classical smooth multiplicity-one mean curvature flow on $C_{r/8}(x) \times [0, T]$, and for every $t \in [0, T]$ the slice $\cN_t \cap C_{\delta r}(x)$ is a complete smooth multiplicity-one graph over $B_{\delta r}(0)$ of a smooth function $f(\cdot, t)$ obeying
+\begin{equation}\label{eq:pseudoloc-graph}
+  \sup_{B_{\delta r}(0)} |Df(\cdot, t)| < \upsilon, \qquad \sup_{B_{\delta r}(0)} |f(\cdot, t)| < \upsilon \delta r,
+\end{equation}
+with no mass disappearance. Moreover, for every integer $m \ge 0$ and every $\vartheta \in (0, 1)$, there is a constant $C_m$ depending on $\Lambda, \upsilon, \vartheta$ and the scaled $C^{m+3}$ norm of $g - g_\Eucl$ on $B_{2r}(x)$ such that
+\begin{equation}\label{eq:pseudoloc-curv}
+  \sup_{C_{\vartheta \delta r}(x)} |\nabla^m A_g|_g(\cdot, t) \le C_m \big((\delta r)^{-1} + t^{-1/2}\big)^{m+1} \qquad \text{for all } t \in (0, T].
+\end{equation}
+When $g = g_\Eucl$, the constant $C_m$ depends only on $\Lambda, \upsilon, \vartheta$.
+\end{theorem}
+
+\begin{theorem}[All-times uniqueness in $\bR^3$]\label{thm:all-times}
+Let $\cM \subset \bR^3 \times I$ be a bounded almost-regular mean curvature flow in $\bR^3$. Examples are the innermost flow $\cM^-$, the outermost flow $\cM^+$, and any non-fattening level-set flow starting from a smooth compact connected embedded surface $M_0 \subset \bR^3$. Let $(x_0, t_0) \in \cM$ be any singular spacetime point with $t_0 \in (\inf I, \sup I]$. Then:
+\begin{enumerate}
+  \item \emph{(Full-family smooth convergence in fixed ambient coordinates)} There exists a unique smooth properly embedded multiplicity-one self-shrinker $S \subset \bR^3$, fixed in ambient position, orientation, and asymptotic axes, such that the rescaled slices $M(\tau) := e^{\tau/2}(\cM_{t_0 - e^{-\tau}} - x_0)$ converge in $C^\infty_\loc(\bR^3)$ with multiplicity one to $S$ as $\tau \to \infty$. Equivalently, for every compact $K \subset \bR^3$ and every compact interval $[a, b] \subset (-\infty, 0)$, the parabolically rescaled flows $\cM^\lambda := \lambda(\cM - (x_0, t_0))$ are smooth on $K \times [a, b]$ for all sufficiently large $\lambda$ and converge in $C^\infty(K \times [a, b])$ to $\{(\sqrt{-s}\, S, s)\}$ as $\lambda \to \infty$.
+  \item \emph{(All-endpoint Brakke uniqueness)} Every backward integral Brakke tangent flow $(\nu_s)_{s < 0}$ at $(x_0, t_0)$ satisfying the local integrability and all-endpoint Brakke conditions~\cite[(2.1)--(2.2)]{OAI26} coincides with $\cH^2 \llcorner (\sqrt{-s}\, S)$ as a Radon measure at every negative time $s < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Specified weak continuations versus fattening]
+In Theorem~\ref{thm:all-times} we prove that the backward tangent flow at $(x_0, t_0)$ is unique for a \emph{given} bounded almost-regular flow $\cM$ such as $\cM^-$ or $\cM^+$. That uniqueness is distinct from uniqueness of the weak evolution itself when fattening occurs~\cite[Theorem~1.8]{BK24} (see~\cite{IW25} for examples). After a fattening time $\cM^-$ and $\cM^+$ may split into two distinct bounded almost-regular flows, yet by Theorem~\ref{thm:all-times} each one has a unique backward tangent flow at every spacetime point along its own evolution.
+\end{remark}
+
+\begin{theorem}[Convergence rates and isolation]\label{thm:rates}
+Under the hypotheses of Theorem~\ref{thm:all-times}, let $S$ be the unique tangent shrinker at $(x_0, t_0)$, let $\theta \in (0, 1/2)$ be the \L{}ojasiewicz exponent of~\cite[Proposition~8.1]{OAI26} for $S$, and let $p \in (0, \theta)$. Then:
+\begin{enumerate}
+  \item \emph{(Backward parabolic-cone smoothness)} For every aperture $R > 0$, there exists $\delta(R) > 0$ such that the backward parabolic cone
+  \[
+    \cC_R^-(x_0, t_0; \delta(R)) := \Big\{(x, t) \in \bR^3 \times I : t_0 - \delta(R) < t < t_0,\; |x - x_0| \le R\sqrt{t_0 - t}\Big\}
+  \]
+  contains no singular points of $\cM$. (Fixed-aperture cone smoothness already follows from smooth multiplicity-one subsequential convergence~\cite[Proof of Theorem~1.9(c), Case~1]{BK24}; part~(2) upgrades this to full-family smooth convergence to $S$ on $B_{c_0\sqrt{\log\tau}}(0)$.)
+  \item \emph{(Explicit polynomial convergence rates)} Let $E(\tau) := F(M(\tau)) - F(S)$ be the Gaussian area excess (Section~\ref{subsec:oai-input}), let $d(\tau) := \|\Phi_{M(\tau)}\|_{L^2_G}$ be the Gaussian $L^2$ shrinker defect~\eqref{eq:rescaled-F}, and let $(b(\tau), x(\tau))$ and $v(\cdot, \tau)$ denote the compact observation coordinates and normal graph height over $S$ on the observation core $K_\obs$ of~\cite[\S3]{OAI26}. There exist constants $C > 0$ and $c_0 > 0$ such that for all sufficiently large $\tau = -\log(t_0 - t)$, the slice $M(\tau)$ is a classical smooth multiplicity-one normal graph over $S$ on $B_{c_0\sqrt{\log\tau}}(0)$,
+  \begin{equation}\label{eq:rates-energy}
+    E(\tau) \le C \tau^{-\frac{1}{1-2p}}, \qquad \int_\tau^\infty d(s)\, ds \le C \tau^{-\frac{p}{1-2p}},
+  \end{equation}
+  \begin{equation}\label{eq:rates-obs}
+    |b(\tau)| + |x(\tau)| + \|v(\cdot, \tau)\|_{L^2(K_\obs)} \le C \tau^{-\frac{p}{1-2p}},
+  \end{equation}
+  and for every integer $k \ge 0$ and every $\varepsilon > 0$,
+  \begin{equation}\label{eq:rates-ck}
+    \|v(\cdot, \tau)\|_{C^k(K_\obs)} \le C_{k,\varepsilon} \tau^{-\frac{p}{1-2p} + \varepsilon} = C_{k,\varepsilon}\left(\log\frac{1}{t_0 - t}\right)^{-\frac{p}{1-2p} + \varepsilon}.
+  \end{equation}
+  (For compact and asymptotically conical models, polynomial rates of this type go back to~\cite[Theorem~1.1]{Sch14} and~\cite[\S9.1]{CS21}; for non-cylindrical models with a cylindrical end they are new.)
+  \item \emph{(Two-sided weak-flow isolation at compact shrinkers)} If $S$ is compact, there exist $\rho_0 > 0$ and $\delta_0 > 0$ such that on $B_{\rho_0}(x_0) \times ((t_0 - \delta_0, t_0) \cap I)$ the flow $\cM$ consists of a single smooth compact connected classical mean curvature flow shrinking smoothly to $\{x_0\}$ as $t \uparrow t_0$, while on $B_{\rho_0}(x_0) \times ((t_0, t_0 + \delta_0) \cap I)$ the flow $\cM$ is empty. Hence $(x_0, t_0)$ is an isolated point of the singular set $\cM_\sing$ in $B_{\rho_0}(x_0) \times ((t_0 - \delta_0, t_0 + \delta_0) \cap I)$. (Backward isolation follows from~\cite[Theorem~1.1]{Sch14}; the new part is local emptiness after $t_0$.)
+  \item \emph{(Unique asymptotic conical links and cylindrical axes)} The finite collection of asymptotic conical links $\{\Gamma_E\}$ and cylindrical axes $\{\bR v_E\}$ of $S$ is uniquely determined by $\cM$ at $(x_0, t_0)$ in fixed ambient coordinates.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Curved three-manifolds]\label{thm:curved}
+Let $(N^3, g)$ be a complete smooth Riemannian three-manifold of bounded geometry, so that $\inj(N^3, g) \ge 2 r_{\mathrm{inj}} > 0$ and $\sup_{N^3} |\nabla^k \Rm_g|_g \le K_k < \infty$ for all $k \ge 0$. Let $\cM \subset N^3 \times I$ be a unit-regular weak set Brakke flow in $(N^3, g)$ with uniform local area-ratio bound $\Lambda$ on geodesic balls of radius $\le \varrho_0$, full-measure regular time set $\cT_\reg \subset I$, and smooth finite-multiplicity Euclidean shrinker tangent flows at interior points near $(x_0, t_0)$. Fix a singular point $(x_0, t_0) \in \cM$ with $t_0 \in (\inf I, \sup I]$, and form the backward tangent flows of $\cM$ at $(x_0, t_0)$ in geodesic normal coordinates centered at $x_0$. Assume that every such tangent flow is a multiplicity-one smooth properly embedded self-shrinker in $T_{x_0} N^3 \cong \bR^3$ of bounded geometry with finitely many pairwise separated ends, each smoothly asymptotic to a regular cone or a round cylinder of radius $\sqrt{2}$. Then:
+\begin{enumerate}
+  \item \emph{(Unique tangent flow in geodesic normal coordinates)} There exists a unique smooth properly embedded multiplicity-one self-shrinker $S \subset T_{x_0} N^3 \cong \bR^3$, fixed in normal-coordinate position and orientation, such that the entire parabolically rescaled family $\cM^\lambda$ in geodesic normal coordinates converges in $C^\infty_\loc(\bR^3 \times (-\infty, 0))$ with multiplicity one to $\{(\sqrt{-s}\, S, s)\}$ as $\lambda \to \infty$. Every backward integral Brakke tangent flow at $(x_0, t_0)$ equals $\cH^2 \llcorner (\sqrt{-s}\, S)$ at every $s < 0$.
+  \item \emph{(Geodesic backward parabolic-cone smoothness)} For every $R > 0$ there exists $\delta(R) > 0$ such that $\cM$ is classically smooth with multiplicity one inside the geodesic backward parabolic cone $\{(x, t) \in N^3 \times I : t_0 - \delta(R) < t < t_0,\; d_g(x, x_0) \le R\sqrt{t_0 - t}\}$.
+  \item \emph{(Polynomial rates, two-sided isolation, and unique asymptotic axes)} The polynomial rates~\eqref{eq:rates-energy}--\eqref{eq:rates-ck} hold for the localized curved excess $\widetilde{E}(\tau) := F_\loc(\tau) + C_* e^{-\tau} - F(S)$ and curved shrinker defect $d_{g_\tau}(\tau)$ defined in Section~\ref{subsec:curved-mono}, along with smooth graphicality on $B_{c_0\sqrt{\log\tau}}(0)$. If $S$ is compact, two-sided spacetime isolation and complete local extinction hold on $B_{\rho_0}^g(x_0) \times ((t_0 - \delta_0, t_0 + \delta_0) \cap I)$. Finally, the asymptotic conical links and cylindrical axes are uniquely fixed in $T_{x_0} N^3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Every finite-topology smooth self-shrinker satisfies the separated-end condition in Theorem~\ref{thm:curved} by~\cite[Theorem~1.1]{Wan16a}. Bamler and Kleiner remark after~\cite[Theorem~1.10]{BK24} that their multiplicity-one and end-decomposition arguments adapt to bounded-geometry three-manifolds.
+\end{remark}
+
+\subsection{Outline of the Proof}\label{subsec:overview}
+
+The static finite-jet and \L{}ojasiewicz--Simon bounds of~\cite[Proposition~8.1 and Lemma~9.1]{OAI26} use only a \emph{single} smooth Euclidean slice that satisfies the conditions we recall in Section~\ref{subsec:oai-input}. Those conditions are a global quadratic area-ratio bound, observations near $S$, and a complete weak $C^1$ graph over $S_b$ up to radius $R$, together with Gaussian smallness of $\Phi$ and polynomial interior curvature bounds for the improved graph bound. No time derivative and no smoothness off that slice enter those estimates. In~\cite{OAI26} smoothness before $T_1$ entered only to supply smooth pseudolocality~\cite[Theorem~1.5]{INS19}, finite-time comparison~\cite[Lemma~9.2]{OAI26}, Euclidean Huisken monotonicity, and smooth time slices $\tau_j$.
+
+Our strategy is to replace every one of those smooth-flow inputs by a weak-flow counterpart. In Section~\ref{sec:prelim} we recall bounded almost-regular flows~\cite{BK24}, state localized normal-coordinate Gaussian monotonicity, and review the static single-slice input. In Section~\ref{sec:pseudoloc} we prove curved weak-flow graphical pseudolocality (Theorem~\ref{thm:pseudoloc}) from the density ceiling $\Theta_g < 1 + \varepsilon_\White$, unit-regularity, shrinking-sphere barriers, mod-$2$ degree conservation, and parabolic blow-up; the monotonicity proof and the intrinsic $K_{2,\alpha}^g$ point-picking bound are in Appendix~\ref{app:mono-pointpick}. To prove weak-flow finite comparison (Proposition~\ref{prop:comparison}) in Section~\ref{sec:comparison}, we iterate pseudolocality over $J$ fixed slabs with diverging margins $\Delta_R = \frac{\zeta R}{2J}$, and we give the vanishing-modulus contradiction and junction smoothing in Appendix~\ref{app:comparison}.
+
+In Section~\ref{sec:all-times} we combine regular-time Chebyshev selection of slices $\tau_j \in \cT_\reg^\res$ with the static bounds, observation-core velocity control, and delayed-radius summability to prove Theorem~\ref{thm:all-times}. In Section~\ref{sec:rates} we prove Theorem~\ref{thm:rates} by charging bad indices to earlier ancestors of logarithmic multiplicity and subtracting Brakke flows inside the ball enclosed by an empty spherical collar, with the full details in Appendix~\ref{app:rates}. Finally we extend all three arguments to curved three-manifolds in Section~\ref{sec:curved}: we localize Brakke monotonicity, glue a Euclidean comparison surface at radius $R_j - 3$ with $O(e^{-\tau_j})$ forcing, and cap the delayed radii at $R_j \le \sqrt{4\tau_j}$ (Appendix~\ref{app:curved}). In Section~\ref{sec:discussion} we record three open questions.
+
+\section{Weak Flows, Localized Monotonicity, and Single-Slice Input}\label{sec:prelim}
+
+Let $I \subset \bR$ be an interval and let $\cM \subset \bR^3 \times I$ (or $\cM \subset N^3 \times I$) be a closed spacetime subset whose time-slices are $\cM_t := \{x : (x, t) \in \cM\}$. We call a point $(x, t) \in \cM$ \emph{regular}, written $(x, t) \in \cM_\reg$, if a spacetime neighborhood of $(x, t)$ in $\cM$ is a smooth embedded hypersurface (with boundary in $\bR^3 \times \partial I$ or $N^3 \times \partial I$) where $dt$ is nowhere zero. As in~\cite[\S2.1, p.~11]{BK24} we write $\cM_{\reg, t} := (\cM_\reg)_t$ and $\cM_\sing := \cM \setminus \cM_\reg$.
+
+\subsection{Bounded Almost-Regular Flows and Weak Set Brakke Flows}\label{subsec:axioms}
+
+By~\cite[Definition~2.6, Lemmas~2.7 and~2.10, and Theorems~1.1, 1.2, 1.7--1.10]{BK24} every \emph{bounded almost-regular mean curvature flow} $\cM \subset \bR^3 \times I$ has five basic properties that we use throughout:
+\begin{enumerate}
+  \item \emph{(Weak set flow avoidance)} If $\cM'$ is a smooth compact mean curvature flow over $[t_1, t_2] \subset I$ and $\cM_{t_1} \cap \cM'_{t_1} = \emptyset$, then $\cM_t \cap \cM'_t = \emptyset$ for all $t \in [t_1, t_2]$~\cite[\S2.1, p.~11]{BK24}.
+  \item \emph{(Full-measure regular times)} The set $\cT_\reg := \{t \in I : \cM_t = \cM_{\reg, t}\}$ has full Lebesgue measure in $I$ and contains $\partial I \cap I$; at every $t \in \cT_\reg$ the slice $\cM_t$ is a smooth compact embedded surface without boundary~\cite[Definition~2.6(1)]{BK24}.
+  \item \emph{(Unit-regular Brakke flow with no mass drop)} Attached to $\cM$ is a unique unit-regular integral Brakke flow $(\mu_t)_{t \in I}$ given at every $t \in I$ by $\mu_t = \cH^2 \llcorner \cM_{\reg, t}$. Unit-regularity means that every point $(x, t) \in \cM$ with Gaussian density $\Theta((\mu_t), (x, t)) = 1$ is in $\cM_\reg$~\cite[\S2.1, p.~12]{BK24}. For every $u \in C_c^1(\bR^3 \times [t_1, t_2])$ with $[t_1, t_2] \subset \Int I$, the integral $t \mapsto \int_{\bR^3} u(\cdot, t)\, d\mu_t$ is continuous and obeys the exact Brakke equality~\cite[Lemma~2.7, (2.8)]{BK24}:
+  \begin{equation}\label{eq:brakke-exact}
+    \left.\int_{\bR^3} u(\cdot, t)\, d\mu_t \right|_{t=t_1}^{t=t_2}
+    = \int_{t_1}^{t_2} \int_{\bR^3} \big(\partial_t u + \nabla u \cdot \vec{H} - u |\vec{H}|^2\big)\, d\mu_t\, dt.
+  \end{equation}
+  \item \emph{(Finite entropy, quadratic area ratios, and Huisken monotonicity)} Since $\cT_\reg$ has full measure in $I$, for any $t_0 \in (\inf I, \sup I]$ we pick an earlier regular time $t_\start \in \cT_\reg \cap (\inf I, t_0)$ where $\cM_{t_\start}$ is a smooth compact embedded surface in $\bR^3$, so its entropy is finite:
+  \[
+    \lambda_0 := \sup_{y \in \bR^3,\, r > 0} \int_{\cM_{t_\start}} (4\pi r^2)^{-1} e^{-|x - y|^2/(4r^2)}\, d\cH^2 < \infty.
+  \]
+  We restrict $\cM$ to $I_0 := I \cap [t_\start, \infty)$. Since $\cM$ is bounded, on any compact subinterval $[t_1, t_2] \subset I_0$ we pick a smooth spatial cutoff that is $1$ on a ball containing $\cM \cap (\bR^3 \times [t_1, t_2])$ and apply~\eqref{eq:brakke-exact} to the backward heat kernel times it. We deduce exact Huisken monotonicity~\cite{Hui90},~\cite[Lemma~2.10(a)--(c)]{BK24} on $I_0$ with no a priori entropy bound. The entropy on $I_0$ is therefore at most $\lambda_0$, and for every $y \in \bR^3$, $r > 0$, and $t \in I_0$ we have
+  \begin{equation}\label{eq:area-ratio}
+    \mu_t(B_r(y)) \le \Lambda r^2, \qquad \Lambda := 4\pi e^{1/4} \lambda_0 < \infty.
+  \end{equation}
+  We need this earlier regular slice $t_\start$ when $I$ is open on the left, since an unbounded sequence of shrinking spheres disappearing near $\inf I$ could otherwise spoil a uniform area-ratio bound.
+  \item \emph{(Multiplicity one and separated end decomposition)} Starting from any smooth compact connected embedded surface $M_0 \subset \bR^3$, the flows $\cM^-$, $\cM^+$, and any non-fattening level-set flow are bounded almost-regular flows on $[0, \infty)$~\cite[Theorem~1.1]{BK24}. At every $(x_0, t_0) \in \cM$ with $t_0 > \inf I$, every backward tangent flow has multiplicity one and is $\sqrt{-s}\, S$ ($s < 0$) for a smooth connected properly embedded self-shrinker $S \subset \bR^3$ of finite genus and bounded geometry whose ends are finite in number, pairwise separated, and smoothly asymptotic to regular cones or round cylinders of radius $\sqrt{2}$~\cite[Theorems~1.2, 1.7(b), 1.10, Lemmas~2.13 and~2.17]{BK24},~\cite[Theorem~1.1]{Wan16a},~\cite[Proposition~2.2]{OAI26}.
+\end{enumerate}
+
+In the curved setting let $(N^3, g)$ be a smooth Riemannian three-manifold. We call $\cM \subset N^3 \times I$ a \emph{unit-regular weak set Brakke flow} if it is the spacetime support of a unit-regular integral Brakke flow $(\mu_t)_{t \in I}$ in $(N^3, g)$ that obeys weak-set-flow avoidance against smooth compact mean curvature flow barriers in $(N^3, g)$ and has $\mu_t(B_\rho^g(p)) \le \Lambda \rho^2$ for all $\rho \le \varrho_0$ and $t \in I$. Every bounded almost-regular flow in $\bR^3$ that we restrict to $I_0 = I \cap [t_\start, \infty)$ is a special case with $g = g_\Eucl$.
+
+\subsection{Normal-Coordinate Localized Monotonicity and Density Ceiling}\label{subsec:loc-mono}
+
+\begin{lemma}[Normal-coordinate localized monotonicity and density ceiling]\label{lem:loc-mono}
+Let $g$ be a smooth Riemannian metric on $B_2(0) \subset \bR^3$ satisfying $\|g - g_\Eucl\|_{C^3(B_2(0))} \le \eta_g \le \eta_1$, where $\eta_1 > 0$ is a small universal constant. Let $\cN$ be a unit-regular weak set Brakke flow in $(B_2(0), g)$ over $[0, T]$ with $0 < T \le 1/64$, satisfying $\mu_s(B_\rho^g(p)) \le \Lambda \rho^2$ for all $p \in B_1(0)$, $0 < \rho \le 1$, and $s \in [0, T]$. Then there is a universal constant $C_1 < \infty$ such that:
+\begin{enumerate}
+  \item \emph{(General localized monotonicity without initial graph hypothesis)} For every $(y, t) \in B_{1/4}(0) \times (0, T]$ and every $0 < \tau \le \sqrt{t}$, with $\chi_y \in C_c^\infty(B_1^g(y); [0, 1])$ a fixed radial cutoff equal to $1$ on $B_{3/4}^g(y)$ and $\rho_{(y,t)}^g(z, s) := (4\pi(t - s))^{-1} e^{-d_g(z, y)^2/(4(t - s))}$,
+  \begin{equation}\label{eq:loc-mono-gen}
+    \begin{aligned}
+      \Theta_g(\cN, (y, t), \tau)
+      &:= \int_{B_1^g(y)} \rho_{(y,t)}^g(z, t - \tau^2)\, d\mu_{t - \tau^2}(z) \\
+      &\le \int_{B_1^g(y)} \chi_y(z)^2 \rho_{(y,t)}^g(z, 0)\, d\mu_0(z) + C_1 \Lambda\big(\eta_g t + e^{-1/(10 t)}\big).
+    \end{aligned}
+  \end{equation}
+  \item \emph{(Initial-graph density ceiling)} If also $\cN_0 \cap C_1(0)$ is a complete smooth multiplicity-one graph over $B_1(0) \subset \bR^2$ passing through $0$ with Lipschitz constant $< \varepsilon$, then for every $(y, t) \in B_{1/4}(0) \times (0, T]$ and every $0 < \tau \le \sqrt{t}$,
+  \begin{equation}\label{eq:loc-mono-graph}
+    \Theta_g(\cN, (y, t), \tau) \le (1 + C_1 \eta_g)\sqrt{1 + \varepsilon^2} + C_1 \Lambda\big(\eta_g t + e^{-1/(10 t)}\big).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+We prove Lemma~\ref{lem:loc-mono} in Appendix~\ref{app:mono-pointpick}.
+
+\begin{remark}
+In Lemma~\ref{lem:loc-mono}(2) we cover both the curved case $\eta_g > 0$ and the flat local case $\eta_g = 0$. When $g = g_\Eucl$ and $\cN$ is a global Brakke flow in $\bR^3$ that obeys $\mu_0(B_s(y)) \le \Lambda s^2$ for all $s > 0$, we may drop the cutoff altogether by global Huisken monotonicity and replace $C_1 \Lambda e^{-1/(10 t)}$ with $\frac{\Lambda}{\pi}(1 + \frac{9}{64 t}) e^{-9/(64 t)}$.
+\end{remark}
+
+\subsection{Static Single-Slice Input from \texorpdfstring{\cite{OAI26}}{[OAI26]}}\label{subsec:oai-input}
+
+Here we recall the static single-slice objects and bounds from~\cite[\S3, \S8, Proposition~8.1, and Lemma~9.1]{OAI26} that we use in Sections~\ref{sec:all-times} and~\ref{sec:curved}. Let $S \subset \bR^3$ be a smooth connected properly embedded self-shrinker of bounded geometry with finitely many pairwise separated conical and round cylindrical ends. Attached to $S$ in~\cite[\S3 and \S8]{OAI26} are three ingredients:
+\begin{itemize}
+  \item a smooth normalized family $\{S_b\}$ around $S_0 = S$ over a small closed parameter neighborhood that has uniform bounded geometry in every derivative order, a positive extrinsic tubular reach $\iota > 0$, a compactly supported normal shrinker defect in a fixed compact set $K_0 \subset S$ with finite-dimensional coefficients $\lambda(b, 0)$, and chart-change displacement at most $C(1 + R)|b - b'|$ on $B_R(0)$;
+  \item a compact observation core $K_\obs \subset S$ together with an analytic observation coordinate map $P$ (whose differential $DP$ is $L^2(K_\obs)$-bounded) that assigns coordinates $p = (b, x)$ to any surface sufficiently close to $S$ on $K_\obs$;
+  \item a global quadratic area-ratio condition~\cite[(8.2)]{OAI26} that requires $\cH^2(M \cap B_r(y)) \le \Lambda r^2$ for all $y \in \bR^3$ and $r > 0$, and a weak $C^1$ normal-graph condition over $S_b$ on $B_R(0)$ where $M \cap B_R(0)$ is a complete normal graph of height $u$ over $S_b$ with $\sup(|u| + |\nabla_{S_b} u|) \le \varepsilon_\weak$.
+\end{itemize}
+We write $F(M) := \int_M e^{-|X|^2/4}\, d\cH^2(X)$ and $\Phi_M := H + \frac{1}{2} X^\perp$. In what follows we invoke two static results from~\cite{OAI26}:
+\begin{enumerate}
+  \item \emph{(\cite[Proposition~8.1]{OAI26}, localized \L{}ojasiewicz--Simon and opening estimates)} There exist exponents $\theta \in (0, 1/2)$ and $\gamma > 0$ such that for every small $\eta > 0$ we have an observation neighborhood of $S$, a tolerance $\varepsilon_\weak > 0$, and constants $R_\eta, C_\eta < \infty$ with the following property. Whenever a smooth surface $M \subset \bR^3$ obeys~\cite[(8.2)]{OAI26}, has observations in that neighborhood, and is a complete normal graph over $S_b$ to radius $R \ge R_\eta$ within tolerance $\varepsilon_\weak$, if we set $D := \|\Phi_M\|_{L^2_G(M)} + e^{-(1-\eta)R^2/8}$ then we have
+  \[
+    |F(M) - F(S)|^{1-\theta} \le C_\eta D, \qquad |x| \le C_\eta D^\gamma, \qquad |\lambda(b, 0)| \le C_\eta(D + D^\gamma),
+  \]
+  and on each fixed compact reference region $K$ that we transport to $K_b \subset S_b$ (once $R \ge R_{\eta, K}$), we have $\|u\|_{H^2(K_b)} \le C_{\eta, K}(D + D^\gamma)$.
+  \item \emph{(\cite[Lemma~9.1]{OAI26}, improved graph on a smaller ball)} Fix $\zeta \in (0, 1)$. Suppose that $M$ satisfies the hypotheses of~\cite[Proposition~8.1]{OAI26} to radius $R$, the Gaussian smallness bound $\|\Phi_M\|_{L^2_G(M)} \le C_0 e^{-R^2/8}$~\cite[(9.1)]{OAI26}, and polynomial interior curvature bounds, meaning that on each fixed interior fraction of $B_R(0)$ the second fundamental form of $M$ and its derivatives through a sufficiently large fixed order are bounded by a fixed polynomial in $R$. Then as $R \to \infty$ the physical normal height and first derivatives of $M$ over $S_b$ on $B_{(1-\zeta)R}(0)$ tend uniformly to zero, as do the compact multipliers $\lambda(b, 0)$.
+\end{enumerate}
+
+\section{Curved Weak-Flow Graphical Pseudolocality}\label{sec:pseudoloc}
+
+In this section we prove Theorem~\ref{thm:pseudoloc}. To do so we combine the normal-coordinate density ceiling of Lemma~\ref{lem:loc-mono}, unit-regularity, a scale-invariant intrinsic $K_{2,\alpha}^g$ curvature bound that we prove directly in Appendix~\ref{app:mono-pointpick} without Nash embedding, two-sided shrinking-sphere barriers, mod-$2$ degree conservation, and parabolic blow-up.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pseudoloc}]
+By parabolic rescaling $(z, t) \mapsto (r^{-1}(z - x), r^{-2} t)$ we normalize $x = 0$ and $r = 1$, so that $0 < T < \delta^2$. Let $\varepsilon_\White \in (0, 1/2)$ be the universal $\varepsilon$-regularity threshold of White~\cite[Theorem~3.1 and Proposition~3.2(1)]{Whi05}.
+
+\medskip
+\noindent\emph{Classical smoothness on $B_{1/4}(0) \times [0, T]$ and scale-invariant curvature control.}
+Depending only on $\Lambda$ and $\varepsilon_\White$ we choose $\varepsilon_1 > 0$, $\eta_1 > 0$, and $\delta_0 \in (0, 1/16)$ so that whenever $\varepsilon \le \varepsilon_1$, $\eta_g \le \eta_1$, and $0 < t \le \delta_0^2$, the right-hand side of~\eqref{eq:loc-mono-graph} is strictly smaller than $1 + \frac{1}{2}\varepsilon_\White$. By Lemma~\ref{lem:loc-mono}(2) every spacetime point $X = (y, t) \in \cN \cap (B_{1/4}(0) \times (0, T])$ ($T < \delta_0^2$) and every scale $0 < \tau \le \sqrt{t}$ satisfy
+\begin{equation}\label{eq:density-ceiling}
+  \Theta_g(\cN, X, \tau) \le 1 + \frac{1}{2}\varepsilon_\White < 1 + \varepsilon_\White.
+\end{equation}
+As $\tau \downarrow 0$ we deduce that $\Theta_g(\cN, X) < 1 + \varepsilon_\White < 3/2$. By hypothesis any backward tangent flow at $X$ is a smooth properly embedded Euclidean self-shrinker $\Sigma \subset \bR^3$ of integer multiplicity $k \ge 1$ whose Gaussian area is $k \cdot \Theta(\Sigma) = \Theta_g(\cN, X) < 1 + \varepsilon_\White$. If we truncate the homothetic flow $\{(\sqrt{-s}\,\Sigma, s) : s \le -1\}$ at $s = -1$, we form a smooth nonempty proper Euclidean mean curvature flow in $\bR^3 \times (-\infty, -1]$ whose Gaussian density at infinity is $\Theta(\Sigma)$. By~\cite[Proposition~2.10]{Whi05} we have $\Theta(\Sigma) \ge 1$, and since $1 + \varepsilon_\White < 2$ we infer that $k = 1$ and $\Theta(\Sigma) < 1 + \varepsilon_\White$. By~\cite[Proposition~3.2(1)]{Whi05} no smooth shrinker has density in $(1, 1 + \varepsilon_\White)$, so $\Theta(\Sigma) = 1$, $\Sigma$ is a flat plane, and $\Theta_g(\cN, X) = 1$.
+
+By unit-regularity of $\cN$ every point $X \in \cN \cap (B_{1/4}(0) \times (0, T])$ is regular, including at $t = T$, and by Hypothesis~(2) every point of $\cN_0 \cap C_1(0)$ is regular as well. Since $\cN_\reg$ is open in $\cN$, we find $\sigma > 0$ such that $\cN$ is smooth on $B_{1/4}(0) \times [0, \sigma)$. Joining $[0, \sigma)$ with $(0, T]$ shows that $\cN \cap (B_{1/4}(0) \times [0, T])$ is a classical smooth proper multiplicity-one mean curvature flow.
+
+Now fix $\alpha \in (0, 1/2)$. For any smooth proper flow $\cN$ in $(B_2(0), g)$ with $\|g - g_\Eucl\|_{C^3(B_2(0))} \le \eta_1$ and any $X = (y, t) \in \cN \cap (B_{1/4}(0) \times (0, T])$, let $L_X : \bR^3 \to \bR^3$ be the unique symmetric positive-definite linear map that satisfies $L_X^* g(y) = \delta$. We define the intrinsic backward single-sheet parabolic $C^{2,\alpha}$ graph norm $K_{2,\alpha}^g(\cN, X)$ as the infimum of $\lambda > 0$ such that, after a rotation, the $\lambda$-dilated flow $D_\lambda(L_X^{-1}(\cN - X))$ in $B_1(0) \times (-1, 0]$ lies in a single graph of parabolic $C^{2,\alpha}$ norm at most $1$ (the backward counterpart of~\cite[\S2.5]{Whi05}). In Lemma~\ref{lem:point-picking} (Appendix~\ref{app:mono-pointpick}) we prove by intrinsic point-picking, directly without Nash embedding, that there is a universal constant $C_\White = C_\White(\alpha) < \infty$ for which
+\begin{equation}\label{eq:scale-inv-curv}
+  K_{2,\alpha}^g(\cN, X) + |A_g(X)|_g \le \frac{C_\White}{\min\{\sqrt{t},\; \frac{1}{4} - |y|\}} \qquad \forall\, X = (y, t) \in \cN \cap \big(B_{1/4}(0) \times (0, T]\big).
+\end{equation}
+
+\medskip
+\noindent\emph{Two-sided shrinking-sphere confinement and barrier refinement.}
+Given any center $c \in B_{3/4}(0)$ and initial radius $\rho \in (0, 1/2]$ with $\overline{B_\rho^\Eucl(c)} \subset C_1(0)$, we form the Euclidean shrinking sphere $S_c(t) := \partial B_{\rho(t)}^\Eucl(c)$ of radius $\rho(t) := \sqrt{\rho^2 - 5 t}$ for $0 \le t < \rho^2/5$. Once we take $\eta_1$ small enough, we bound its $g$-mean curvature by
+\[
+  |\vec{H}_g(S_c(t))|_g \le \frac{2 + C\eta_1}{\rho(t)} + C\eta_1 \le \frac{2.2}{\rho(t)}.
+\]
+Its inward $g$-normal speed is at least $(1 - C\eta_1)\frac{5}{2\rho(t)} \ge \frac{2.4}{\rho(t)} > |\vec{H}_g(S_c(t))|_g$, so $S_c(t)$ is a strict smooth compact mean curvature barrier in $(B_2(0), g)$ (in $\bR^3$, $\rho(t) = \sqrt{\rho^2 - 4t}$ is an exact mean curvature flow). By weak-set-flow avoidance, whenever $\cN_0 \cap \overline{B_\rho^\Eucl(c)} = \emptyset$, the closed ball $\overline{B_{\rho(t)}^\Eucl(c)}$ stays disjoint from $\cN_t$ for all $0 \le t < \rho^2/5$.
+
+If we apply this barrier to cone balls and tangent balls over every $w \in B_{1/4}(0)$ and $t \in [0, T]$, we derive two height bounds:
+\begin{enumerate}
+  \item Every $(w, z_3) \in \cN_t \cap (B_{1/4}(0) \times [-1/4, 1/4])$ satisfies
+  \begin{equation}\label{eq:macro-cone}
+    |z_3 - f_0(w)| \le \sqrt{5(1 + \varepsilon^2)\, t}.
+  \end{equation}
+  \item For every $K \ge 4$ with $R_{\mathrm{ball}} := K\sqrt{t} \le 1/4$, the Euclidean balls $B_{R_{\mathrm{ball}}}^\Eucl\big(w, f_0(w) \pm (R_{\mathrm{ball}} + 2 K \varepsilon\sqrt{t})\big)$ lie inside $C_1(0)$ and miss $\cN_0$. After we shrink them to radius $\sqrt{R_{\mathrm{ball}}^2 - 5t} \ge R_{\mathrm{ball}} - \frac{5t}{R_{\mathrm{ball}}}$, we deduce
+  \begin{equation}\label{eq:tangent-ball}
+    |z_3 - f_0(w)| \le \left(2 K \varepsilon + \frac{5}{K}\right)\sqrt{t} \qquad \text{whenever } 4 \le K \le \frac{1}{4\sqrt{t}}.
+  \end{equation}
+\end{enumerate}
+
+\medskip
+\noindent\emph{Topological non-disappearance.}
+We shrink $\varepsilon_1$ and $\delta_0$ further so that $\varepsilon_1 + \sqrt{5(1 + \varepsilon_1^2)}\,\delta_0 < 1/16$. From~\eqref{eq:macro-cone} we see that $\cN_t \cap (B_{1/8}(0) \times (-1/8, 1/8))$ remains inside $B_{1/8}(0) \times (-1/16, 1/16)$ for all $t \in [0, T]$, clear of the top and bottom faces $|z_3| = 1/8$. Since $\cN$ is a smooth proper submanifold in $B_{1/8}(0) \times (-1/8, 1/8) \times [0, T]$, the horizontal projections $\pi_t : \cN_t \cap (B_{1/16}(0) \times (-1/8, 1/8)) \to B_{1/16}(0)$ form a proper smooth homotopy over $[0, T]$, hence their mod-$2$ degree is constant in $t$. At $t = 0$ the slice $\cN_0 \cap C_1(0)$ is a single graph, hence $\degop_2(\pi_0) = 1$, and thus $\degop_2(\pi_t) = 1$ on $[0, T]$, which rules out mass disappearance.
+
+\medskip
+\noindent\emph{Complete graph preservation and slope bound via parabolic blow-up.}
+Suppose for contradiction that~\eqref{eq:pseudoloc-graph} fails along sequences $\varepsilon_i \downarrow 0$, $\delta_i \downarrow 0$, $\eta_{g^i} \downarrow 0$, $0 < T_i < \delta_i^2$, and flows $\cN^i$ in $(B_2(0), g^i)$. We set $K_i := \min\{\varepsilon_i^{-1/2}, (4\delta_i)^{-1}\} \to \infty$. For large $i$ and every $t \in (0, T_i]$ we have $4 \le K_i \le (4\sqrt{t})^{-1}$ and $2 K_i \varepsilon_i + 5/K_i \le 7\varepsilon_i^{1/2} + 20\delta_i$. Combining~\eqref{eq:tangent-ball} with $|f_0^i(w)| \le \varepsilon_i \delta_i$ on $B_{\delta_i}(0)$, we infer
+\begin{equation}\label{eq:height-ok}
+  |z_3| \le |f_0^i(w)| + |z_3 - f_0^i(w)| \le (\varepsilon_i + 7\varepsilon_i^{1/2} + 20\delta_i)\delta_i < \upsilon \delta_i
+\end{equation}
+for all large $i$, all $w \in B_{\delta_i}(0)$, and all $t \in (0, T_i]$, hence the height inequality in~\eqref{eq:pseudoloc-graph} holds for large $i$. Any remaining failure of~\eqref{eq:pseudoloc-graph} gives either a point where the slope is $> \upsilon/2$ or a vertical fiber that contains at least two points. If we parabolically rescale at that failure time by $\lambda_i := t_i^{-1/2} \to \infty$, we produce a smooth multiplicity-one horizontal plane limit from~\eqref{eq:scale-inv-curv},~\eqref{eq:macro-cone}--\eqref{eq:tangent-ball}, and $\degop_2 = 1$, which contradicts both alternatives (Lemma~\ref{lem:blowup-graph} in Appendix~\ref{app:mono-pointpick}).
+
+\medskip
+\noindent\emph{Higher derivative estimates~\eqref{eq:pseudoloc-curv}.}
+Throughout $[0, T]$ the flow $\cN$ is a classical smooth complete graph over $B_{\delta r}(0)$ of slope $< \upsilon$ that obeys~\eqref{eq:scale-inv-curv}. In $\bR^3$ we invoke the interior graphical bounds of Ecker and Huisken~\cite[Corollary~3.2(ii), Theorem~3.4, and Corollary~3.5(ii)]{EH91} to establish~\eqref{eq:pseudoloc-curv} on $C_{\vartheta \delta r}(x) \times (0, T]$. In the curved case we apply standard parabolic Schauder bootstrap to the uniformly parabolic quasilinear curved mean curvature flow graph equation to derive the same bound~\eqref{eq:pseudoloc-curv}.
+\end{proof}
+
+\section{Weak-Flow Uniform Finite Comparison}\label{sec:comparison}
+
+Let $S \subset \bR^3$ be a smooth properly embedded self-shrinker of bounded geometry with finitely many pairwise separated conical and round cylindrical ends, and let $\{S_b\}$ be the normalized smooth family around $S_0 = S$ that we recalled in Section~\ref{subsec:oai-input}~\cite[Proposition~3.10 and~\S8]{OAI26}. For $t \in [0, U]$ with $0 < U < 1$ (specifically $U = 1 - e^{-2}$) we write $S_b(t) := \sqrt{1 - t}\, S_b$.
+
+In the next proposition we replace~\cite[Lemma~9.2]{OAI26} for unit-regular weak set Brakke flows in $\bR^3$ and curved metrics. At each slab we reserve a diverging margin $\frac{\zeta R}{2J}$ so recentered domains exhaust $\bR^3$, and we use overlapping starts to smooth across junctions.
+
+\begin{proposition}[Weak-flow uniform finite comparison]\label{prop:comparison}
+Fix the closed small parameter neighborhood for $b$, an area-ratio bound $\Lambda < \infty$, a horizon $0 < U < 1$, a spatial loss $0 < \zeta < 1$, and a target weak $C^1$ normal graph tolerance $\varepsilon_1 > 0$. There exist constants $R_{\mathrm{comp}} < \infty$ and $\varepsilon_0, \ell_0, \eta_* > 0$ with the following property. Suppose $R \ge R_{\mathrm{comp}}$, let $g$ be a smooth Riemannian metric on $B_{2R}(0) \subset \bR^3$ satisfying
+\begin{equation}\label{eq:comp-metric}
+  \|g - g_\Eucl\|_{C^3(B_{2R}(0))} \le \eta_g \le \eta_*,
+\end{equation}
+and let $\cN$ be a unit-regular weak set Brakke flow in $(B_{2R}(0), g)$ over an interval containing $[0, U]$ whose interior backward tangent flows are smooth finite-multiplicity Euclidean shrinkers. Assume that:
+\begin{enumerate}
+  \item $\mu_t(B_\rho^g(p)) \le \Lambda \rho^2$ for all $p \in B_{3R/2}(0)$, $0 < \rho \le R/2$, and $t \in [0, U]$;
+  \item every point of $\cN_0 \cap B_R(0)$ is a regular point of $\cN$;
+  \item $\cN_0$ is a complete smooth multiplicity-one normal graph over $S_b$ in $B_R(0)$ of $C^1$ norm at most $\varepsilon_0$, and $|\lambda(b, 0)| \le \ell_0$.
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $\cN$ is a classical smooth multiplicity-one mean curvature flow on $B_{(1-\zeta)R}(0) \times [0, U]$. For every $t \in [0, U]$, the slice $\cN_t \cap B_{(1-\zeta)R}(0)$ is a complete smooth normal graph over $S_b(t) = \sqrt{1 - t}\, S_b$ of $C^1$ norm at most $\varepsilon_1$.
+  \item For every $t_* \in (0, U)$, every $\zeta' \in (\zeta, 1)$, and every integer $m \ge 0$, the curvature derivatives $|\nabla^m A_g|_g$ and normal graph derivatives $|\nabla^m u|$ over $S_b(t)$ are bounded uniformly on $B_{(1-\zeta')R}(0) \times [t_*, U]$, including at slab junctions and at $t = U$, in terms of $m, t_*, \zeta' - \zeta, \Lambda$, and $\|g - g_\Eucl\|_{C^{m+3}(B_{2R}(0))}$.
+  \item The $C^1$ normal graph error over $S_b(t)$ on $B_{(1-\zeta)R}(0) \times [0, U]$ satisfies a uniform modulus tending to zero as
+  \begin{equation}\label{eq:comp-modulus}
+    \varepsilon_0 + |\lambda(b, 0)| + R^{-1} + \eta_g \longrightarrow 0.
+  \end{equation}
+  Moreover, if $\|g - g_\Eucl\|_{C^{m+3}(B_{2R}(0))} \le \eta_g^{(m)} \to 0$, then on $[t_*, U]$ the $C^m$ normal graph error on $B_{(1-\zeta')R}(0)$ tends to zero as $\varepsilon_0 + |\lambda(b, 0)| + R^{-1} + \eta_g^{(m)} \to 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Outline and slab setup for Proposition~\ref{prop:comparison}]
+On $[0, U]$ the scale factors $\sqrt{1 - t} \in [\sqrt{1 - U}, 1]$ preserve uniform bounded geometry, uniform extrinsic tubular reach $\iota > 0$, and the normal speed bound $V := \sup_{b,\, Y \in S_b} |Y^\perp| / (2\sqrt{1 - U}) < \infty$ for $\{S_b\}$~\cite[p.~92]{OAI26}. First we pick a coarse output slope $\upsilon \in (0, 1/100)$ and let $(\varepsilon, \delta, \eta_0)$ be the constants that Theorem~\ref{thm:pseudoloc} returns for $(\Lambda, \upsilon)$. Next we choose a patch radius $r < \min\{1, \iota/100\}$ so small that every radius-$4r$ patch of $S_b(t)$ ($t \in [0, U]$) is a Euclidean graph over its tangent plane with slope $< \varepsilon/4$. Setting $s := \delta r$, we choose $\rho < s/100$ and a slab duration $h > 0$ that obey
+\begin{equation}\label{eq:slab-params}
+  h < s^2 / 8, \qquad V h < \rho / 8, \qquad 5 h < \rho^2 / 32,
+\end{equation}
+and are small enough that the reference tangent plane turns by at most $\varepsilon/8$ over time $h$. We then set $J := \lceil U/h \rceil$ (which is independent of $R$), $A_0 := 10r + Vh + \rho$, and we reserve the \emph{diverging per-slab margin} $\Delta_R := \frac{\zeta R}{2 J}$. Once we pick $R_{\mathrm{comp}}$ so that $A_0 < \frac{\zeta R_{\mathrm{comp}}}{4 J}$, every $R \ge R_{\mathrm{comp}}$ obeys $A_0 + \Delta_R < \frac{\zeta R}{J}$ and hence $R - J(A_0 + \Delta_R) > (1 - \zeta)R$.
+
+On each slab $[t_k, t_{k+1}]$ of length at most $h$ we apply Theorem~\ref{thm:pseudoloc} on entrance cylinders $C_r(x)$ and pair it with strict shrinking-sphere avoidance so that we secure classical smooth graphical evolution on $B_{R_k - A_0}(0) \times [t_k, t_{k+1}]$. Since the extra safety margin $\Delta_R = \frac{\zeta R}{2J}$ diverges as $R \to \infty$, any recentered contradiction limit exhausts $\bR^3$ and collapses to $u \equiv 0$ by the supersolution maximum principle of~\cite[p.~94]{OAI26}, which yields a uniform vanishing $C^1$ error modulus across each slab. By induction over the fixed number $J$ of slabs we prove~(a) and the $C^1$ part of~(c), and if we apply Theorem~\ref{thm:pseudoloc} from the lagging start time $t_\lag := \max\{0, t - h/2\}$ we establish uniform higher derivatives across all slab junctions, which proves~(b) and the $C^m$ upgrade in~(c). In Appendix~\ref{app:comparison} we give the full proof.
+\end{proof}
+
+\section{Uniqueness of Tangent Flows at All Singular Times in \texorpdfstring{$\bR^3$}{R3}}\label{sec:all-times}
+
+First we translate $(x_0, t_0)$ to $(0, 0)$. By Section~\ref{subsec:axioms}(4) we fix an earlier regular time $t_\start \in \cT_\reg \cap (\inf I, 0)$ so that on $[t_\start, 0)$ the flow $\cM$ has finite entropy $\lambda_0$ and obeys the uniform quadratic area-ratio bound~\eqref{eq:area-ratio} with $\Lambda = 4\pi e^{1/4}\lambda_0$. We put $\delta_\start := -t_\start > 0$ and pass to rescaled time $\tau := -\log(-t) \in (\tau_\init, \infty)$, where $\tau_\init := -\log \delta_\start$. We define the rescaled slices $M(\tau) := e^{\tau/2} \cM_{-e^{-\tau}}$ and $M_\reg(\tau) := e^{\tau/2} \cM_{\reg, -e^{-\tau}}$, along with the full-measure rescaled regular time set $\cT_\reg^\res := \{\tau > \tau_\init : -e^{-\tau} \in \cT_\reg\}$. By scale invariance of~\eqref{eq:area-ratio} every rescaled slice satisfies~\cite[(8.2)]{OAI26}:
+\begin{equation}\label{eq:rescaled-area}
+  \cH^2(M_\reg(\tau) \cap B_r(y)) \le \Lambda r^2 \qquad \forall\, y \in \bR^3,\; r > 0,\; \tau > \tau_\init.
+\end{equation}
+Following~\cite[(2.4) and~(8.1)]{OAI26} we define
+\begin{equation}\label{eq:rescaled-F}
+  F(M(\tau)) := \int_{M_\reg(\tau)} e^{-|X|^2/4}\, d\cH^2(X) = 4\pi \Theta_{(0,0)}(e^{-\tau}), \qquad \Phi := H + \frac{1}{2} X^\perp,
+\end{equation}
+\[
+  d(\tau)^2 := \int_{M_\reg(\tau)} |\Phi|^2 e^{-|X|^2/4}\, d\cH^2(X) \qquad (\tau \in \cT_\reg^\res).
+\]
+Under $t = -e^{-\tau}$ and $X = e^{\tau/2} x$ we read off from~\cite[Lemma~2.10(b)--(c)]{BK24} the exact rescaled monotonicity identity
+\begin{equation}\label{eq:rescaled-mono}
+  F(M(\tau_a)) - F(M(\tau_b)) = \int_{\tau_a}^{\tau_b} d(\tau)^2\, d\tau \qquad (\tau_\init < \tau_a < \tau_b < \infty).
+\end{equation}
+In every estimate below we need only the inequality $F(M(\tau_a)) - F(M(\tau_b)) \ge \int_{\tau_a}^{\tau_b} d(\tau)^2\, d\tau$.
+
+\begin{lemma}[All-times tangent section and initial smooth window]\label{lem:tangent-win}
+Let $\cM \subset \bR^3 \times I$ be a bounded almost-regular mean curvature flow and $(0, 0) \in \cM$ with $0 > \inf I$. Then:
+\begin{enumerate}
+  \item For any sequence $\lambda_i \to \infty$, after passing to a subsequence, $\cM^{\lambda_i} := \lambda_i \cM$ converges in the Brakke sense on $\bR^3 \times (-\infty, 0)$ to a multiplicity-one homothetic self-shrinker flow $\cS = \{(\sqrt{-s}\, S, s) : s < 0\}$, where $S \subset \bR^3$ is a smooth connected properly embedded finite-genus self-shrinker of bounded geometry with finitely many pairwise separated ends, each smoothly asymptotic to a regular cone or a round cylinder of radius $\sqrt{2}$.
+  \item Along this subsequence, $\cM^{\lambda_i} \to \cS$ in $C^\infty_\loc(\bR^3 \times (-\infty, 0))$: for every compact $K \subset \bR^3$ and $[a, b] \subset (-\infty, 0)$, $\cM^{\lambda_i}$ is smooth on $K \times [a, b]$ for all sufficiently large $i$ and converges smoothly with multiplicity one to $\cS$.
+  \item The Gaussian excess $E(\tau) := F(M(\tau)) - F(S)$ is nonnegative, nonincreasing, continuous on $(\tau_\init, \infty)$, satisfies $E(\tau) \searrow 0$ as $\tau \to \infty$, and satisfies $E(\tau_a) - E(\tau_b) = \int_{\tau_a}^{\tau_b} d(\tau)^2\, d\tau$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Assertion~(1) follows from~\cite[Theorems~1.2, 1.7(b), 1.10, Lemmas~2.13(b), 2.17]{BK24},~\cite[Theorem~1.1]{Wan16a}, and~\cite[Proposition~2.2]{OAI26}. For~(2), every $s < 0$ is a regular time of the smooth multiplicity-one flow $\cS$, so we deduce smooth spacetime convergence on $K \times [a, b]$ with multiplicity one from~\cite[Theorem~1.7(b)]{BK24} and~\cite[Theorem~3.1]{Whi05} (see also~\cite[\S2]{BL26}). For~(3), from~\eqref{eq:rescaled-area} we have the uniform Gaussian tail bound~\cite[(8.4)]{OAI26}, and when we combine it with~(2) we identify $\lim_{\tau\to\infty} F(M(\tau)) = F(S)$; hence $E(\tau) \ge 0$, $E(\tau) \searrow 0$, and~\eqref{eq:rescaled-mono} gives the energy identity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-times}]
+From Lemma~\ref{lem:tangent-win} we fix one subsequential tangent shrinker $S$ along with its normalized family $\{S_b\}$, compact observation core $K_\obs$, source support $K_0$, entrance collar $K \supset K_\obs \cup K_0$, slightly larger compact collar $K' \supset K$ with $K \Subset \Int_S K'$, observation coordinate map $P$, and static exponents $\theta \in (0, 1/2)$ and $\gamma > 0$ from Section~\ref{subsec:oai-input}.
+
+\medskip
+\noindent\emph{Parameter ordering, clock shift, and core bootstrap.}
+First we fix $0 < \eta < c < \theta < 1/2$, a small spatial loss $\zeta \in (0, 1/10)$, and a constant $Q$ that obeys~\cite[(9.10)]{OAI26}:
+\begin{equation}\label{eq:Q-bound}
+  1 < Q < (1 - 2\zeta) e^{0.4}.
+\end{equation}
+We set $U := 1 - e^{-2}$ and let $\varepsilon_\weak$ be the weak $C^1$ normal-graph tolerance of~\cite[Proposition~8.1]{OAI26}. From Proposition~\ref{prop:comparison} with $g = g_\Eucl$, area-ratio bound $\Lambda$, spatial loss $\zeta$, and target tolerance $\varepsilon_1 := \frac{1}{4 e}\varepsilon_\weak$ we produce constants $(\varepsilon_0, \ell_0, R_{\mathrm{comp}})$. The factor $e^{-1}$ keeps rescaled height and slope below $\frac{1}{2}\varepsilon_\weak$ after we dilate space by $e^{\Delta/2} \le e$ over $\Delta \in [0, 2]$. Next we pick $R_{\min} \ge \max\{R_{\eta, K'},\, R_{\mathrm{comp}}/(1 - \zeta)\}$ so large that $K_\obs \subset K \subset K'$ lie strictly inside the propagated ball of Proposition~\ref{prop:comparison}, and that~\cite[Proposition~8.1 and Lemma~9.1]{OAI26} give initial graph error $\le \varepsilon_0$ and multiplier $|\lambda(b, 0)| \le \ell_0$.
+
+We fix a large initial radius $R_{\mathrm{in}} \ge R_{\min}$ and use Lemma~\ref{lem:tangent-win}(2)--(3) to shift the clock $\tau \mapsto \tau - \tau_\shift$ so that $E(0) < \min\{1, e^{-R_{\min}^2/4}\}$ is arbitrarily small and on $[0, 2] \times B_{2 R_{\mathrm{in}}}(0)$ the flow $M(\tau)$ is smooth with uniform $C^k$ bounds through the order of~\cite[Lemma~9.1]{OAI26}. We take $\tau_\shift$ large enough that on $[0, 2]$ the flow is a complete normal graph over $S$ with $(1 + R_{\mathrm{in}})|b(\tau)|$ arbitrarily small and $C^1$ norm over $S_{b(\tau)}$ on $B_{R_{\mathrm{in}}}(0)$ below $\frac{1}{4}\varepsilon_\core$ ($\varepsilon_\core \le \varepsilon_\weak$). We bootstrap the condition that on $K$ the flow $M(\tau)$ is a smooth multiplicity-one normal graph over $S$ within tolerance $\varepsilon_\core$, whence $(b(\tau), x(\tau))$ is smooth on the bootstrap interval.
+
+\medskip
+\noindent\emph{Delayed radii and regular-time Chebyshev selection.}
+Each unit interval $[j, j+1]$ dissipates energy $a_j^2 = E(j) - E(j+1)$, which fixes the Gaussian-smallness radius $r_j := \sqrt{8\log(1/a_j)}$ where $a_j = e^{-r_j^2/8}$. Since finite-time comparison expands the graphical ball by at most $Q$ per step, we cap the propagated radius at $R_j := \min\{Q^j R_{\mathrm{in}},\, \min_{0 \le i \le j} Q^{j-i} r_i\}$. On every integer interval $[j, j+1]$ inside the bootstrap interval we set
+\begin{equation}\label{eq:delayed-radii}
+  a_j := \big(E(j) - E(j+1)\big)^{1/2}, \qquad
+  r_j := \sqrt{8\log(1/a_j)} \in (0, \infty], \qquad
+  R_j := \min\!\left\{Q^j R_{\mathrm{in}},\; \min_{0 \le i \le j} Q^{j-i} r_i\right\},
+\end{equation}
+with $r_j = +\infty$ if $a_j = 0$. Since $a_j \le E(0)^{1/2} < 1$, we have $R_{j+1} = \min\{Q R_j, r_{j+1}\}$ and $R_j \ge \min\{R_{\mathrm{in}}, \sqrt{8\log(1/E(0)^{1/2})}\} \ge R_{\min}$.
+
+By~\eqref{eq:rescaled-mono} we have $\int_{j+0.2}^{j+0.4} d(\tau)^2\, d\tau \le E(j) - E(j+1) = a_j^2$. Since $\cT_\reg^\res \cap [j+0.2, j+0.4]$ has full measure $1/5$, by Chebyshev's inequality we pick a regular rescaled time
+\begin{equation}\label{eq:chebyshev-slice}
+  \tau_j \in [j+0.2,\, j+0.4] \cap \cT_\reg^\res
+\end{equation}
+at which $M(\tau_j) = M_\reg(\tau_j)$ is a smooth compact embedded surface in $\bR^3$ that obeys~\eqref{eq:rescaled-area} and $d(\tau_j) \le \sqrt{5}\, a_j \le \sqrt{5}\, e^{-R_j^2/8}$ (if $a_j = 0$ we pick any $\tau_j \in [j+0.2, j+0.4] \cap \cT_\reg^\res$ with $d(\tau_j) = 0$). Consecutive slices obey $0.8 \le \tau_{j+1} - \tau_j \le 1.2$, so the unrescaled elapsed time is $1 - e^{-(\tau_{j+1} - \tau_j)} \in [1 - e^{-0.8}, 1 - e^{-1.2}] \subset [t_*, U]$ where $t_* := 1 - e^{-0.2} > 0$.
+
+\medskip
+\noindent\emph{Weak-flow graphical radius induction and observation velocity bound.}
+By induction on $j \ge 0$ (for every $[j, j+1]$ inside the bootstrap interval) we prove that $M(\tau_j)$ satisfies all hypotheses of~\cite[Proposition~8.1 and Lemma~9.1]{OAI26} over $S_{b_j}$ ($b_j := b(\tau_j)$) to radius $R_j$ (we absorb a small outer margin inside~\eqref{eq:Q-bound}), that $M(\tau)$ is a classical smooth multiplicity-one flow on $K' \times [\tau_j, \tau_{j+1}]$, and that
+\begin{equation}\label{eq:obs-vel}
+  \left|\frac{d}{d\tau}\big(b(\tau), x(\tau)\big)\right| \le C d(\tau) \quad \text{for a.e.\ } \tau \in [\tau_j, \tau_{j+1}],
+  \qquad |b_{j+1} - b_j| \le C(a_j + a_{j+1}).
+\end{equation}
+
+The base case $j = 0$ holds since $\tau_0 \in [0.2, 0.4]$ is inside the initial smooth window $[0, 2]$ where $(1 + R_{\mathrm{in}})|b(\tau_0)|$ is small. Assume that the claim holds at step $j$. Since $\tau_j \in \cT_\reg^\res$, the slice $M(\tau_j)$ is a smooth compact embedded surface that obeys~\eqref{eq:rescaled-area}. We apply~\cite[Proposition~8.1 and Lemma~9.1]{OAI26} to $M(\tau_j)$ with $D_j := d(\tau_j) + e^{-(1-\eta)R_j^2/8}$ so that
+\begin{equation}\label{eq:static-ls}
+  E(\tau_j)^{1-\theta} \le C_\eta D_j, \qquad |x(\tau_j)| \le C_\eta D_j^\gamma, \qquad |\lambda(b_j, 0)| \le C_\eta(D_j + D_j^\gamma) \le \ell_0,
+\end{equation}
+and $M(\tau_j)$ is a complete normal graph over $S_{b_j}$ on $B_{(1-\zeta)R_j}(0)$ whose height and slope are at most $\varepsilon_0$. At $j = 0$ the fixed-order interior curvature bounds hold in the initial window, while for $j \ge 1$ they come from item~(2) below at $j - 1$.
+
+Next we dilate $\cM$ by $e^{(\tau_\shift + \tau_j)/2}$ so that the slice $\tau_j$ sits at unrescaled time $t = 0$. In these coordinates $\tau = \tau_j + \Delta$ corresponds to $t = 1 - e^{-\Delta} \in [0, U]$ for $\Delta \in [0, 2]$, and when we pass back to rescaled coordinates we dilate space by $e^{\Delta/2} \le e$. We apply Proposition~\ref{prop:comparison} with $g = g_\Eucl$, spatial loss $\zeta$, and target tolerance $\varepsilon_1 = \frac{1}{4 e}\varepsilon_\weak$ and deduce three properties:
+\begin{enumerate}
+  \item For every $\tau \in [\tau_j, \tau_j + 2]$ the slice $M(\tau)$ is a smooth multiplicity-one mean curvature flow on the ball
+  \[
+    B_{(1-2\zeta)e^{(\tau-\tau_j)/2} R_j}(0)
+  \]
+  and is a complete normal graph over $S_{b_j}$ whose unrescaled height and slope are at most $\varepsilon_1$. Dilating by $e^{\Delta/2} \le e$ multiplies the height by at most $e$, leaves the slope unchanged, and cancels $\sqrt{1 - t}$ on $S_{b_j}$, hence the weak $C^1$ norm stays at most $e\varepsilon_1 = \frac{1}{4}\varepsilon_\weak$.
+  \item On $[\tau_j + 0.2, \tau_j + 2]$, which contains $\tau_{j+1}$, we have $t \ge t_* > 0$. By Proposition~\ref{prop:comparison}(b) we bound all curvature derivatives $|\nabla^k A| \le C_k$ up to any fixed order uniformly on every interior fraction of $B_{(1-2\zeta)e^{(\tau-\tau_j)/2} R_j}(0)$, and in particular on $B_{R_{j+1}}(0)$.
+  \item On $K' \times [\tau_j, \tau_{j+1}]$ the flow is smooth and its normal height $v(\cdot, \tau)$ over $S$ satisfies $\nu_S \cdot \nu_{M(\tau)} \ge c_1 > 0$, hence
+  \[
+    \partial_\tau v(Y, \tau) = \frac{\Phi(X, \tau) \cdot \nu_{M(\tau)}(X)}{\nu_S(Y) \cdot \nu_{M(\tau)}(X)}
+  \]
+  holds classically with no jump terms. We differentiate $P(v(\cdot, \tau))$ and apply Cauchy--Schwarz on $K_\obs$ to derive the first bound in~\eqref{eq:obs-vel} at every $\tau \in [\tau_j, \tau_{j+1}] \cap \cT_\reg^\res$ (and at every $\tau$ if we replace $d(\tau)$ by the local $L^2_G(K_\obs)$ norm of $\Phi$). Integrating over $[\tau_j, \tau_{j+1}] \subset [j, j+2]$ via~\eqref{eq:rescaled-mono} yields $|b_{j+1} - b_j| \le C(a_j + a_{j+1})$.
+\end{enumerate}
+
+Changing the base chart at $\tau_{j+1}$ from $S_{b_j}$ to $S_{b_{j+1}}$ shifts the physical height and slope on $B_{R_{j+1}}(0)$ by at most $C(1 + R_{j+1})|b_{j+1} - b_j|$. Since $R_{j+1} \le Q r_j$ and $R_{j+1} \le r_{j+1}$, we have $R_{j+1} a_j \le Q a_j \sqrt{8\log(1/a_j)}$ and $R_{j+1} a_{j+1} \le a_{j+1}\sqrt{8\log(1/a_{j+1})}$; we make both arbitrarily small by taking $E(0)$ small since $a\sqrt{8\log(1/a)} \to 0$ as $a \to 0$ and $a_j \le E(0)^{1/2}$. By~\eqref{eq:Q-bound} we have $(1 - 2\zeta) e^{0.4} R_j > Q R_j \ge R_{j+1}$, hence $B_{R_{j+1}}(0)$ lies strictly inside the new-chart weak graph within tolerance $\varepsilon_\weak$ and carries the derivative bounds from item~(2), which closes the induction step.
+
+\medskip
+\noindent\emph{Prefix summability, closing the bootstrap, and all-endpoint Brakke uniqueness.}
+Since $\tau_j \le j + 0.4 < j + 1$, from $E(j+1) \le E(\tau_j)$ and~\eqref{eq:static-ls} we deduce~\cite[(9.16)]{OAI26}:
+\begin{equation}\label{eq:discrete-ls}
+  E(j+1)^{1-\theta} \le C\big(a_j + e^{-(1-\eta)R_j^2/8}\big).
+\end{equation}
+We set
+\begin{equation}\label{eq:exponents}
+  \begin{aligned}
+    p &:= \frac{\theta - c}{1 - c} \in \left(0, \frac{1}{2}\right), \qquad
+    \kappa := \frac{1 - \eta}{1 - c} > 1, \qquad
+    q := Q^2 > 1, \\
+    h_0 &:= \frac{\kappa}{8}, \qquad
+    B(R) := \frac{e^{-h_0 R^2}}{1 - e^{-h_0(q-1)R^2}}.
+  \end{aligned}
+\end{equation}
+The discrete summation in~\cite[Lemma~9.4]{OAI26} depends solely on $a_j^2 = E(j) - E(j+1)$,~\eqref{eq:delayed-radii}, and~\eqref{eq:discrete-ls}. Once we choose $E(0)$ small enough, we bound every available finite prefix by
+\begin{equation}\label{eq:prefix-sum}
+  \sum_{j=0}^n a_j \le 2\big(C E(0)^p + B(R_{\mathrm{in}})\big).
+\end{equation}
+
+We rule out any finite stopping time $L < \infty$ for the core bootstrap by integrating $|\partial_\tau v| \le C|\Phi|$ over $[0, L]$ via~\eqref{eq:prefix-sum} and interpolating against uniform $C^k(K')$ bounds from Proposition~\ref{prop:comparison}; that keeps $\|v(\cdot, \tau)\|_{C^1(K)} < \frac{1}{2}\varepsilon_\core$ on $[0, L]$ so we push the bootstrap past $L$ (we give the details in Appendix~\ref{app:comparison}).
+
+Hence the bootstrap and~\eqref{eq:obs-vel} hold for every $j \ge 0$. As $n \to \infty$ in~\eqref{eq:prefix-sum} we find $\int_0^\infty d(\tau)\, d\tau \le \sum_{j=0}^\infty a_j < \infty$, whence $a_j \to 0$, $r_j \to \infty$, and $R_j \to \infty$. On $K'$ the height $v(\cdot, \tau)$ is Cauchy in $L^2(K')$ with uniform $C^k(K')$ bounds and converges smoothly as $\tau \to \infty$. Since the tangent subsequence we chose in Lemma~\ref{lem:tangent-win} converges to $S$, the limit is $S$ and $(b_j, x_j) \to (0, 0)$. We apply the vanishing error-modulus clause~\eqref{eq:comp-modulus} of Proposition~\ref{prop:comparison} on each $[\tau_j, \tau_{j+1}]$ (pairing each $\tau$ with $\tau_j$ or $\tau_{j-1}$ at elapsed time $\ge t_* > 0$ for uniform $C^k$ bounds) and conclude that $M(\tau) \to S$ in $C^\infty_\loc(\bR^3)$ with multiplicity one as $\tau \to \infty$. Undoing the clock shift gives $\cM_s^\lambda = \sqrt{-s}\, M(2\log\lambda - \log(-s)) \to \sqrt{-s}\, S$ in $C^\infty_\loc(\bR^3 \times (-\infty, 0))$ as $\lambda \to \infty$, which proves Assertion~(1).
+
+For Assertion~(2), let $(\nu_s)_{s < 0}$ be any backward integral Brakke tangent flow at $(x_0, t_0)$ along scales $\lambda_i \to \infty$ that obeys~\cite[(2.1)--(2.2)]{OAI26}. From Assertion~(1) and~\eqref{eq:rescaled-area} we apply dominated convergence on $B_R \times J$ ($J \Subset (-\infty, 0)$) to see that $\mu_s^{\lambda_i}\, ds \rightharpoonup (\cH^2 \llcorner \sqrt{-s}\, S)\, ds$, hence $\nu_s = \cH^2 \llcorner (\sqrt{-s}\, S)$ for a.e.\ $s < 0$, and by~\cite[Lemma~2.1]{OAI26} equality holds at every $s < 0$.
+\end{proof}
+
+\section{Parabolic-Cone Smoothness, Polynomial Rates, and Two-Sided Isolation}\label{sec:rates}
+
+Given any $p \in (0, \theta)$ we pick $c \in (0, \theta)$ and $\eta \in (0, c)$ such that $\frac{\theta - c}{1 - c} = p$. Throughout this section we work in the shifted rescaled clock that we fixed in Theorem~\ref{thm:all-times}, where~\eqref{eq:delayed-radii},~\eqref{eq:discrete-ls}, and $a_j^2 = E(j) - E(j+1)$ hold for all $j \ge 0$ with $E(j) \searrow 0$ and $\delta_E := E(0)^{1/2} < 1$. In Figure~\ref{fig:rates-isolation} we illustrate the expanding graphical regime and the fixed empty-collar Brakke subtraction.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  \definecolor{newblue}{HTML}{1D4ED8}
+  \definecolor{softblue}{HTML}{BFDBFE}
+  \definecolor{priordark}{HTML}{15803D}
+  \definecolor{conegreen}{HTML}{86EFAC}
+  \definecolor{emptygreen}{HTML}{86EFAC}
+  \definecolor{warnamber}{HTML}{D97706}
+  \definecolor{softamber}{HTML}{FDE68A}
+  \definecolor{blindred}{HTML}{DC2626}
+  \definecolor{neutralbg}{HTML}{F8FAFC}
+  \definecolor{bordergray}{HTML}{64748B}
+
+  \draw[bordergray, rounded corners=3pt, fill=neutralbg, line width=0.75pt] (0.00, 5.75) rectangle (15.50, 10.70);
+  \node[anchor=west, font=\fontsize{7.8}{8.6}\selectfont\bfseries] at (0.24, 10.38) {(a) Growing-Aperture Smooth Graphicality and Polynomial Convergence Rates (Theorem~\ref{thm:rates}(1)--(2))};
+
+  \draw[->, black!75, line width=0.8pt] (1.10, 6.32) -- (14.60, 6.32) node[anchor=north east, font=\fontsize{6.8}{7.6}\selectfont] {$|x - x_0|$};
+  \draw[->, black!75, line width=0.8pt] (7.75, 6.20) -- (7.75, 10.02) node[anchor=west, font=\fontsize{6.8}{7.6}\selectfont] {$t$};
+
+  \draw[dashed, black!55, line width=0.65pt] (1.30, 9.48) -- (14.40, 9.48);
+  \node[anchor=west, font=\fontsize{6.6}{7.4}\selectfont] at (1.36, 9.68) {$t = t_0$ (singular time)};
+
+  \fill[softblue]
+    (7.75, 9.48)
+    plot[domain=0.03:2.92, samples=52] ({7.75 + 1.26*sqrt(\x)*(1 + 0.34*sqrt(ln(2.5 + 8/\x)))}, {9.48 - \x})
+    -- (7.75, 6.56)
+    -- plot[domain=2.92:0.03, samples=52] ({7.75 - 1.26*sqrt(\x)*(1 + 0.34*sqrt(ln(2.5 + 8/\x)))}, {9.48 - \x})
+    -- cycle;
+
+  \draw[newblue, line width=1.15pt]
+    (7.75, 9.48)
+    plot[domain=0.03:2.92, samples=52] ({7.75 + 1.26*sqrt(\x)*(1 + 0.34*sqrt(ln(2.5 + 8/\x)))}, {9.48 - \x});
+  \draw[newblue, line width=1.15pt]
+    (7.75, 9.48)
+    plot[domain=0.03:2.92, samples=52] ({7.75 - 1.26*sqrt(\x)*(1 + 0.34*sqrt(ln(2.5 + 8/\x)))}, {9.48 - \x});
+
+  \fill[conegreen]
+    (7.75, 9.48)
+    plot[domain=0.00:2.62, samples=44] ({7.75 + 1.48*sqrt(\x)}, {9.48 - \x})
+    -- (7.75, 6.86)
+    -- plot[domain=2.62:0.00, samples=44] ({7.75 - 1.48*sqrt(\x)}, {9.48 - \x})
+    -- cycle;
+
+  \draw[priordark, dashed, line width=1.0pt]
+    plot[domain=0.00:2.62, samples=44] ({7.75 + 1.48*sqrt(\x)}, {9.48 - \x});
+  \draw[priordark, dashed, line width=1.0pt]
+    plot[domain=0.00:2.62, samples=44] ({7.75 - 1.48*sqrt(\x)}, {9.48 - \x});
+
+  \fill[blindred] (7.75, 9.48) circle (2.5pt);
+  \node[anchor=south west, font=\fontsize{6.8}{7.6}\selectfont\bfseries, text=blindred] at (7.86, 9.54) {$(x_0, t_0)$};
+
+  \node[fill=white, fill opacity=0.95, text opacity=1, draw=priordark!80, rounded corners=2pt, inner sep=2.0pt, font=\fontsize{5.9}{6.7}\selectfont, text=priordark, align=center] at (7.75, 7.36) {Fixed cone $\cC^-_R(x_0, t_0)$\\$|x - x_0| \le R\sqrt{t_0 - t}$\\(smooth, no singularities)};
+
+  \node[fill=white, fill opacity=0.96, text opacity=1, draw=newblue!80, rounded corners=2pt, inner sep=2.2pt, font=\fontsize{6.0}{6.8}\selectfont, text=newblue, align=center, text width=3.45cm] at (13.28, 8.20) {\textbf{Growing-aperture smooth graph}\\$B_{c_0\sqrt{\log\tau}}(0)$ in rescaled coords.,\\$|x-x_0| \le c_0\sqrt{\log\tau}\,\sqrt{t_0-t}$};
+  \draw[->, newblue, line width=0.85pt, shorten <=2pt, shorten >=3pt] (11.42, 8.15) -- (10.30, 8.05);
+
+  \node[anchor=west, fill=white, fill opacity=0.96, text opacity=1, draw=bordergray, rounded corners=2pt, inner sep=2.2pt, font=\fontsize{5.3}{6.2}\selectfont, align=left] (polybox) at (0.28, 8.20) {\textbf{Polynomial rates ($\tau = -\log(t_0-t)$):}\\$E(\tau) \le C\tau^{-1/(1-2p)}$\\$|b|+|x|+\|v\|_{L^2} \le C\tau^{-p/(1-2p)}$};
+  \draw[->, bordergray, line width=0.8pt, shorten <=3pt, shorten >=3pt] (polybox.east) -- (5.42, 8.12);
+
+  \draw[bordergray, rounded corners=3pt, fill=neutralbg, line width=0.75pt] (0.00, 0.00) rectangle (15.50, 5.42);
+  \node[anchor=west, font=\fontsize{7.8}{8.6}\selectfont\bfseries] at (0.24, 5.10) {(b) Fixed Empty-Collar Subtraction and Two-Sided Isolation (Theorems~\ref{thm:rates}(3) and \ref{thm:curved}(3))};
+
+  \draw[->, black!75, line width=0.8pt] (2.00, 0.78) -- (14.70, 0.78) node[anchor=north east, font=\fontsize{6.8}{7.6}\selectfont] {$|x - x_0|$};
+  \draw[->, black!75, line width=0.8pt] (7.75, 0.78) -- (7.75, 4.76) node[anchor=west, font=\fontsize{6.8}{7.6}\selectfont] {$t$};
+
+  \draw[dotted, black!60, line width=0.7pt] (2.05, 1.25) -- (14.40, 1.25);
+  \node[anchor=east, font=\fontsize{6.2}{7.0}\selectfont] at (1.96, 1.25) {$t_1 = t_0 - r_1^2$};
+
+  \draw[dashed, black!60, line width=0.7pt] (2.05, 3.60) -- (14.40, 3.60);
+  \node[anchor=east, font=\fontsize{6.2}{7.0}\selectfont] at (1.96, 3.60) {$t_0$};
+
+  \draw[dotted, black!60, line width=0.7pt] (2.05, 4.30) -- (14.40, 4.30);
+  \node[anchor=east, font=\fontsize{6.2}{7.0}\selectfont] at (1.96, 4.30) {$t_2 = t_0 + 0.1 r_1^2$};
+
+  \fill[softamber] (3.95, 1.25) rectangle (4.95, 4.30);
+  \fill[pattern=north east lines, pattern color=warnamber!80] (3.95, 1.25) rectangle (4.95, 4.30);
+  \draw[warnamber, line width=0.85pt] (3.95, 1.25) rectangle (4.95, 4.30);
+
+  \fill[softamber] (10.55, 1.25) rectangle (11.55, 4.30);
+  \fill[pattern=north east lines, pattern color=warnamber!80] (10.55, 1.25) rectangle (11.55, 4.30);
+  \draw[warnamber, line width=0.85pt] (10.55, 1.25) rectangle (11.55, 4.30);
+
+  \fill[emptygreen] (4.95, 3.60) rectangle (10.55, 4.30);
+  \draw[priordark, line width=0.85pt] (4.95, 3.60) rectangle (10.55, 4.30);
+  \node[fill=white, fill opacity=0.95, text opacity=1, rounded corners=1.5pt, inner sep=1.8pt, font=\fontsize{6.0}{6.8}\selectfont\bfseries, text=priordark] at (7.75, 3.95) {Empty: $\cM \cap \big(B_{\rho_0}(x_0) \times (t_0, t_2]\big) = \emptyset$};
+
+  \fill[softblue]
+    (7.75, 3.60)
+    plot[domain=0.00:2.35, samples=44] ({7.75 + 1.66*sqrt(\x)}, {3.60 - \x})
+    -- (7.75, 1.25)
+    -- plot[domain=2.35:0.00, samples=44] ({7.75 - 1.66*sqrt(\x)}, {3.60 - \x})
+    -- cycle;
+  \draw[newblue, line width=1.2pt]
+    plot[domain=0.00:2.35, samples=44] ({7.75 + 1.66*sqrt(\x)}, {3.60 - \x});
+  \draw[newblue, line width=1.2pt]
+    plot[domain=0.00:2.35, samples=44] ({7.75 - 1.66*sqrt(\x)}, {3.60 - \x});
+
+  \fill[blindred] (7.75, 3.60) circle (2.5pt);
+
+  \draw[black!55, line width=0.9pt, dash dot] (2.85, 1.25) .. controls (3.15, 2.20) and (2.65, 3.20) .. (3.05, 4.30);
+  \draw[black!55, line width=0.9pt, dash dot] (12.65, 1.25) .. controls (12.35, 2.25) and (12.85, 3.20) .. (12.45, 4.30);
+
+  \node[fill=white, fill opacity=0.96, text opacity=1, draw=newblue!70, rounded corners=2pt, inner sep=2.0pt, font=\fontsize{5.7}{6.5}\selectfont, text=newblue, align=center] at (7.75, 1.88) {Sole smooth flow $\Sigma_t$\\Brakke subtraction:\\$\tilde{\nu}_t = \nu_t - \mu_t^\Sigma \equiv 0$};
+
+  \node[fill=white, fill opacity=0.96, text opacity=1, draw=warnamber!90, rounded corners=2pt, inner sep=2.2pt, font=\fontsize{6.2}{7.0}\selectfont, text=warnamber, align=center] at (13.45, 2.55) {Fixed collar $\cA$\\guarded on $[t_1, t_2]$\\by $2.4 r_1$ spheres};
+  \draw[->, warnamber, line width=0.85pt, shorten <=2pt, shorten >=3pt] (12.22, 2.55) -- (11.55, 2.55);
+
+  \node[font=\fontsize{6.2}{7.0}\selectfont, text=black!65] at (2.85, 1.02) {Exterior sheets};
+  \node[font=\fontsize{6.2}{7.0}\selectfont, text=black!65] at (12.65, 1.02) {Exterior sheets};
+  \node[font=\fontsize{6.2}{7.0}\selectfont, text=newblue] at (7.75, 0.36) {$B_{\rho_0}(x_0)$, $\rho_0 = (2R_S - 0.5)r_1$};
+\end{tikzpicture}
+\caption{Geometric consequences of Theorems~\ref{thm:rates} and~\ref{thm:curved}. \textbf{(a)}~Smooth graphical convergence holds on the expanding ball $B_{c_0\sqrt{\log\tau}}(0)$, which eventually contains every fixed-aperture backward parabolic cone $\cC_R^-(x_0, t_0)$, while the excess decays as $E(\tau) \le C \tau^{-1/(1-2p)}$. \textbf{(b)}~If $S$ is compact, shrinking spheres of initial radius $2.4 r_1$ keep the hatched collar $\cA$ disjoint from $\cM_t$ on $[t_1, t_2]$ ($t_1 = t_0 - r_1^2 < t_0 < t_2 = t_0 + 0.1 r_1^2$), and on $B_{\rho_0}(x_0)$ we use Brakke subtraction to rule out extra sheets for $t < t_0$ and prove complete local extinction for $t > t_0$.}
+\label{fig:rates-isolation}
+\end{figure}
+
+\subsection{Proof of Theorem~\ref{thm:rates}(1): Backward Parabolic-Cone Smoothness}\label{subsec:cone}
+
+Fix $R > 0$. By Theorem~\ref{thm:all-times}(1) we pick $\tau_*(R) < \infty$ so large that for every $\tau \ge \tau_*(R)$ the slice $M(\tau) \cap B_{2R}(0)$ is a smooth multiplicity-one normal graph over $S \cap B_{2R}(0)$ with no singular point inside $B_{2R}(0)$. We set $\delta(R) := e^{-\tau_*(R)} > 0$, undo $x = x_0 + \sqrt{t_0 - t}\, X$ and $t = t_0 - e^{-\tau}$, and conclude that $\cM_\sing \cap \cC_R^-(x_0, t_0; \delta(R)) = \emptyset$.
+
+\subsection{Proof of Theorem~\ref{thm:rates}(2): Explicit Polynomial Convergence Rates}\label{subsec:rates}
+
+First we set $\alpha_0 := 2(1 - p) \in (1, 2)$, $\beta := \frac{1}{\alpha_0 - 1} = \frac{1}{1 - 2p} > 1$, and $\gamma_\rate := \frac{p}{1 - 2p} = p\beta > 0$. We call an index $j \ge 0$ \emph{good} if $e^{-(1-\eta)R_j^2/8} \le a_j^{1-c}$, and \emph{bad} otherwise. At a good index $j$ we read off from~\eqref{eq:discrete-ls} that $E(j+1)^{1-\theta} \le 2C a_j^{1-c}$; raising both sides to $1/(1-c)$ and using $(1-\theta)/(1-c) = 1 - p$ gives
+\begin{equation}\label{eq:good-lower}
+  a_j^2 \ge c_2 E(j+1)^{\alpha_0}.
+\end{equation}
+On each dyadic block $\{m, \dots, 2m - 1\}$ with $A := E(2m) > 0$ we control every bad index $j$ through an earlier maximizing ancestor $i(j) < j$ in~\eqref{eq:delayed-radii}. Whenever all bad indices have ancestors inside $(\lfloor m/2 \rfloor, 2m - 1)$, each ancestor carries multiplicity $N(i) \le C_5 \log\log(1/A) + C_6$, yet the strict gap $\kappa q > 1$ gives an extra factor $A^{-c_5}$ that absorbs $N(i)$ completely. Charging every bad index to its ancestor and summing~\eqref{eq:good-lower} over the good indices gives the two-step dyadic recurrence
+\begin{equation}\label{eq:dyadic-rec}
+  u_{k+1}^{\alpha_0} \le \max\!\Big\{C_7 2^{-k} u_{k-1},\; C_8 e^{-c_8 q^{2^{k-1}}}\Big\} \qquad \forall\, k \ge k_0
+\end{equation}
+for $u_k := E(2^k)$, and by induction we conclude that $E(\tau) \le M 2^\beta \tau^{-\frac{1}{1-2p}}$. Next we split the tail sums $T_m := \sum_{j=m}^\infty a_j$ into good and bad indices to establish $T_m \le K m^{-\gamma_\rate}$ and hence~\eqref{eq:rates-energy}--\eqref{eq:rates-obs}. From $a_i \le K i^{-\gamma_\rate}$ we infer that $R_j \ge 2 c_0\sqrt{\log(j + 2)}$, hence $M(\tau)$ is a smooth normal graph over $S$ on $B_{c_0\sqrt{\log\tau}}(0)$, and by Gagliardo--Nirenberg interpolation against the uniform $C^M(K_\obs)$ bounds from Theorem~\ref{thm:all-times}(1) we prove~\eqref{eq:rates-ck}. In Appendix~\ref{app:rates} we carry out the full dyadic, tail-sum, and radius inductions.
+
+\subsection{Proof of Theorem~\ref{thm:rates}(3)--(4): Fixed Empty-Collar Two-Sided Isolation and Unique Axes}\label{subsec:isolation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rates}(3)--(4)]
+Suppose that $S$ is compact. At a point $X_0 \in S$ where $|X|^2$ reaches its maximum $R_{\max}^2$, we have $0 \ge \Delta_S(|X|^2/2) = 2 + \langle X_0, H \rangle = 2 - |X_0|^2/2$ since $H = -\frac{1}{2} X_0^\perp = -\frac{1}{2} X_0$, so $R_{\max} \ge 2$. We put $R_S := R_{\max} + 1 \ge 3$. By Theorem~\ref{thm:all-times}(1) we pick $\tau_0 < \infty$ so large that for all $\tau \ge \tau_0$ the slice $M(\tau) \cap B_{3 R_S}(0)$ is a single smooth compact connected normal graph $\Sigma(\tau)$ over $S \subset B_{R_{\max}}(0)$ of height $< 1$; hence $\Sigma(\tau) \subset B_{R_S}(0)$ and $B_{3 R_S}(0) \setminus \overline{B_{R_S}(0)}$ misses $M(\tau)$.
+
+Next we put $r_1 := e^{-\tau_0/2} > 0$, $t_1 := t_0 - r_1^2 < t_0$, $t_2 := \min\{\sup I,\, t_0 + 0.1 r_1^2\}$, $\rho_0 := (2 R_S - 0.5) r_1 > R_S r_1$, and we form the fixed open spherical collar
+\[
+  \cA := \big\{x \in \bR^3 : (2 R_S - 0.5) r_1 < |x - x_0| < (2 R_S + 0.5) r_1\big\}.
+\]
+Since $R_S \ge 3$, every $q \in \overline{\cA}$ obeys $|q - x_0| - R_S r_1 \ge (R_S - 0.5) r_1 \ge 2.5 r_1 > 2.4 r_1$ and $3 R_S r_1 - |q - x_0| \ge 2.5 r_1 > 2.4 r_1$. The closed ball $\overline{B_{2.4 r_1}(q)}$ therefore lies inside the open empty shell $B_{3 R_S r_1}(x_0) \setminus \overline{B_{R_S r_1}(x_0)}$ that misses $\cM_{t_1}$. For each $q \in \overline{\cA}$ the classical shrinking sphere $\partial B_{\sqrt{(2.4 r_1)^2 - 4(t - t_1)}}(q)$ encloses an initially empty ball and remains nonempty throughout $[t_1, t_2] \cap I$ since $(2.4)^2 - 4(1.1) = 1.36 > 0$. By weak-set-flow avoidance we conclude that
+\begin{equation}\label{eq:empty-collar}
+  \cM_t \cap \overline{\cA} = \emptyset \qquad \forall\, t \in [t_1, t_2] \cap I.
+\end{equation}
+
+We choose a time-independent smooth cutoff $\phi$ with $0 \le \phi \le 1$, $\supp\phi \subset B_{(2 R_S + 0.4) r_1}(x_0)$, and $\phi \equiv 1$ on $B_{(2 R_S - 0.4) r_1}(x_0)$, hence $\supp\nabla\phi \subset \cA$ and $\nabla\phi$ vanishes on $\cM_t$ for all $t \in [t_1, t_2] \cap I$. We set $\nu_t := \mu_t \llcorner B_{2 R_S r_1}(x_0)$ and let $\Sigma_t := \sqrt{t_0 - t}\,\Sigma(-\log(t_0 - t)) \subset B_{\rho_0}(x_0)$ be the smooth compact connected classical flow on $[t_1, t_0)$ with measure $\mu_t^\Sigma := \cH^2 \llcorner \Sigma_t \le \nu_t$. Subtracting the exact Brakke equality of $\Sigma_t$ from the Brakke inequality of $\cM$ tested against $\phi$ shows that $\tilde{\nu}_t := \nu_t - \mu_t^\Sigma \equiv 0$ on $[t_1, t_0)$ and $\mu_{t'}(B_{\rho_0}(x_0)) = 0$ on $[t_0, t_2] \cap I$; by unit-regularity ($\Theta(\cM, X) \ge 1$) we deduce full two-sided isolation and post-extinction emptiness (Appendix~\ref{app:rates}). Putting $\delta_0 := 0.1 r_1^2 > 0$ proves Assertion~(3). For Assertion~(4), the asymptotic conical links $\{\Gamma_E\}$ and cylindrical axes $\{\bR v_E\}$ of $S$~\cite[Theorem~1.10]{BK24},~\cite[Theorem~1.1]{Wan16a} are intrinsic invariants of $S$ in fixed ambient coordinates, hence by Theorem~\ref{thm:all-times}(1) they are uniquely fixed.
+\end{proof}
+
+\section{Curved Ambient Riemannian Three-Manifolds}\label{sec:curved}
+
+Let $(N^3, g)$, $\cM = (\mu_t^g)_{t \in I}$, and $(x_0, t_0) \in \cM$ satisfy Theorem~\ref{thm:curved}. We fix a normal-coordinate radius $\varrho_0 \in (0, \min\{r_{\mathrm{inj}}/2, 1/2\})$ (at most the local area-ratio scale of $\cM$) so that $\exp_{x_0} : B_{2\varrho_0}(0) \subset T_{x_0} N^3 \cong \bR^3 \to B_{2\varrho_0}^g(x_0)$ is a diffeomorphism on which $g_{ij}(x) = \delta_{ij} + a_{ij}(x)$ obeys $\frac{1}{2}\delta \le g(x) \le 2\delta$ and
+\[
+  |a_{ij}(x)| \le C_0 |x|^2, \qquad |\partial_k a_{ij}(x)| \le C_0 |x|, \qquad |\partial^\alpha a_{ij}(x)| \le C_{|\alpha|} \quad (|\alpha| \ge 2), \qquad |\Gamma(g)^k_{ij}(x)| \le C_0 |x|,
+\]
+where $|x| = d_g(\exp_{x_0}(x), x_0)$. By the Gauss lemma we have $\nabla^g(|x|^2/2) = r \partial_r$, and by Hessian comparison we have $\Hess_g(|x|^2/2)(v, v) = |v|_g^2 + E_\curv(x; v, v)$ with $|E_\curv(x; v, v)| \le C_1 |x|^2 |v|_g^2$ on $B_{2\varrho_0}(0)$.
+
+For $t \in [t_0 - \varrho_0^2, t_0) \cap I$ we set $\tau := -\log(t_0 - t)$ and $X := e^{\tau/2} x \in B_{2\varrho_0 e^{\tau/2}}(0)$, with rescaled measure $\mu_\tau^{g_\tau}$ and rescaled metric $g_\tau(X) := g(e^{-\tau/2} X)$. On $B_{2\varrho_0 e^{\tau/2}}(0)$ we have
+\begin{equation}\label{eq:gtau-1}
+  (g_\tau)_{ij}(X) = \delta_{ij} + e^{-\tau} h_{\tau, ij}(X), \qquad |h_{\tau, ij}(X)| \le C_0 |X|^2, \qquad |\partial_X h_{\tau, ij}(X)| \le C_0 |X|,
+\end{equation}
+\begin{equation}\label{eq:gtau-2}
+  |\partial_X^\alpha (g_\tau)_{ij}(X)| \le C_{|\alpha|} e^{-|\alpha|\tau/2} \quad (|\alpha| \ge 2), \qquad |\Gamma(g_\tau)^k_{ij}(X)| \le C_0 e^{-\tau} |X|.
+\end{equation}
+On $B_{\varrho_0 e^{\tau/2}}(0)$ the area Jacobian $J_\tau(X, P) = d\cH^2_{g_\tau}|_P / d\cH^2_\Eucl|_P$ and unit normal therefore satisfy $|J_\tau(X, P) - 1| + |\nu_{g_\tau}(X, P) - \nu_\Eucl(P)| \le C_0' e^{-\tau} |X|^2$.
+
+\subsection{Localized Curved Brakke Monotonicity in Rescaled Time}\label{subsec:curved-mono}
+
+We fix a smooth radial cutoff $\chi \in C_c^\infty(B_{\varrho_0}(0); [0, 1])$ that is $1$ on $B_{\varrho_0/2}(0)$ and satisfies $|\nabla^g \chi|_g \le 4/\varrho_0$. We put $\psi(x) := \chi(x)^4$ and $A_{\varrho_0} := B_{\varrho_0}(0) \setminus B_{\varrho_0/2}(0)$, so that $\frac{|\nabla^g \psi|_g^2}{\psi} = 16\chi^2 |\nabla^g \chi|_g^2 \le \frac{256}{\varrho_0^2} \mathbf{1}_{A_{\varrho_0}}$. We drop the factor $4\pi$ to match $F(S) = \int_S e^{-|X|^2/4}\, d\cH^2$ and define
+\begin{equation}\label{eq:Floc}
+  F_\loc(t) := \int_{B_{\varrho_0}(0)} \psi(x)\, \frac{1}{t_0 - t} e^{-\frac{|x|^2}{4(t_0 - t)}}\, d\mu_t^g(x), \qquad
+  F_\loc(\tau) := F_\loc(t_0 - e^{-\tau}),
+\end{equation}
+\[
+  d_{g_\tau}(\tau)^2 := \int_{B_{(\varrho_0/2) e^{\tau/2}}(0)} |\Phi_{g_\tau}(X)|_{g_\tau}^2 e^{-|X|^2/4}\, d\mu_\tau^{g_\tau}(X), \qquad
+  \Phi_{g_\tau}(X) := H_{g_\tau}(X) + \frac{(X^\perp)_{g_\tau}}{2}.
+\]
+
+\begin{lemma}[Localized curved Brakke monotonicity]\label{lem:curved-mono}
+There exist constants $\tau_\mon \ge 1$ and $C_* = C_*(N^3, g, \varrho_0, \Lambda) > 0$ such that $\tau \mapsto F_\loc(\tau) + C_* e^{-\tau}$ is nonincreasing on $[\tau_\mon, \infty)$ and satisfies, whenever $\tau_\mon \le \tau_1 < \tau_2$,
+\begin{equation}\label{eq:curved-mono}
+  \big(F_\loc(\tau_1) + C_* e^{-\tau_1}\big) - \big(F_\loc(\tau_2) + C_* e^{-\tau_2}\big) \ge \int_{\tau_1}^{\tau_2} d_{g_\tau}(\tau)^2\, d\tau.
+\end{equation}
+\end{lemma}
+
+We prove Lemma~\ref{lem:curved-mono} in Appendix~\ref{app:curved}.
+
+\subsection{Gluing a Euclidean Comparison Surface}\label{subsec:gluing}
+
+Let $S \subset T_{x_0} N^3 \cong \bR^3$ be a subsequential multiplicity-one smooth shrinker tangent flow of $\cM$ at $(x_0, t_0)$ of bounded geometry with finitely many separated conical and round cylindrical ends, normalized family $\{S_b\}$, and exponents $\theta \in (0, 1/2)$, $\gamma > 0$ (Section~\ref{subsec:oai-input}). Since $F_\loc(\tau) + C_* e^{-\tau}$ is nonincreasing and converges along the tangent subsequence to $F(S)$, the modified excess
+\begin{equation}\label{eq:Etilde}
+  \widetilde{E}(\tau) := F_\loc(\tau) + C_* e^{-\tau} - F(S)
+\end{equation}
+is nonnegative, nonincreasing, and satisfies $\widetilde{E}(\tau) \searrow 0$ as $\tau \to \infty$.
+
+Suppose that at $\tau_j \in \cT_\reg^\res$ ($\tau_j \ge \tau_\mon$), the observations of $M(\tau_j)$ lie in the neighborhood of~\cite[Proposition~8.1]{OAI26} for $\eta/2$ with $b_j = b(\tau_j)$, and $M(\tau_j) \cap B_{R_j}(0)$ is a complete smooth normal graph of height $u_j$ over $S_{b_j}$ within weak $C^1$ tolerance $\varepsilon_\weak < \min\{1/4, \iota/4\}$ with uniform interior curvature derivatives through the order of~\cite[Lemma~9.1]{OAI26} on $B_{R_j}(0)$ ($|A_\Eucl(M(\tau_j))| \le C_A$), where $R_{\min} \le R_j \le R_\capsub(\tau_j) := \sqrt{4\tau_j} \ll \frac{\varrho_0}{2} e^{\tau_j/2}$ and $R_{\min} \ge 20$. We pick a smooth radial cutoff $\varphi_j \in C^\infty(\bR^3; [0, 1])$ that is $1$ on $B_{R_j - 3/2}(0)$ and $0$ outside $B_{R_j - 1/2}(0)$ with $|\nabla^k \varphi_j| \le C_k$ ($k = 1, 2$), and we form the global smooth properly embedded Euclidean surface $\widetilde{M}_j \subset \bR^3$ as the normal graph of $\varphi_j(Y) u_j(Y)$ over $Y \in S_{b_j}$. Since $\varepsilon_\weak < 1/4$, every $X = Y + u_j(Y)\nu_{S_{b_j}}(Y) \in B_{R_j - 2}(0)$ has $|Y| \le |X| + \varepsilon_\weak < R_j - 3/2$ where $\varphi_j(Y) = 1$, hence $\widetilde{M}_j \cap B_{R_j - 2}(0) = M(\tau_j) \cap B_{R_j - 2}(0)$ identically.
+
+\begin{lemma}[Euclidean gluing at radius $R_j - 3$]\label{lem:gluing}
+For $\tau_j$ sufficiently large, $\widetilde{M}_j$ satisfies the global Euclidean area-ratio bound~\cite[(8.2)]{OAI26} with uniform constant $\Lambda_\Eucl := 8\Lambda + C_0 \Lambda_S$, coincides with $M(\tau_j)$ on $B_{R_j - 2}(0)$ and with $S_{b_j}$ outside $B_{R_j}(0)$, and satisfies:
+\begin{enumerate}
+  \item $\big|F_\Eucl(\widetilde{M}_j) - F_\loc(\tau_j)\big| \le C_4 e^{-\tau_j} + C_4 (1 + R_j^2) e^{-(R_j - 2)^2/4}$;
+  \item $\|\Phi^\Eucl_{\widetilde{M}_j}\|_{L^2_G(\widetilde{M}_j)} \le 2 d_{g_{\tau_j}}(\tau_j) + C_5 e^{-\tau_j} + C_\col e^{-(R_j - 3)^2/8}$, with constants $C_5, C_\col$ independent of $R_j$;
+  \item Setting $\widetilde{D}_j := d_{g_{\tau_j}}(\tau_j) + e^{-(1-\eta) R_j^2/8} + e^{-\tau_j}$ and applying~\cite[Proposition~8.1]{OAI26} to $\widetilde{M}_j$ at radius $R_j' := R_j - 3$, we obtain
+  \begin{equation}\label{eq:curved-ls}
+    \widetilde{E}(\tau_j)^{1-\theta} \le C_\eta'\Big(d_{g_{\tau_j}}(\tau_j) + e^{-(1-\eta) R_j^2/8} + e^{-(1-\theta)\tau_j}\Big),
+  \end{equation}
+  and $|x(\tau_j)| + \|u_j\|_{H^2(K_{b_j})} + |\lambda(b_j, 0)| \le C_\eta'(\widetilde{D}_j + \widetilde{D}_j^\gamma)$. If also $d_{g_{\tau_j}}(\tau_j) \le \sqrt{5}\, e^{-R_j^2/8}$, then the radius cap $R_j \le \sqrt{4\tau_j}$ gives $e^{-\tau_j} \le e^{-R_j^2/4} < e^{-(R_j')^2/8}$ and hence $\|\Phi^\Eucl_{\widetilde{M}_j}\|_{L^2_G(\widetilde{M}_j)} \le C_0' e^{-(R_j')^2/8}$, verifying~\cite[(9.1)]{OAI26} for $\widetilde{M}_j$ at radius $R_j' = R_j - 3$; applying~\cite[Lemma~9.1]{OAI26} to $\widetilde{M}_j$ at radius $R_j'$ then yields the improved graph bound for $M(\tau_j)$ over $S_{b_j}$ on $B_{(1-\zeta)R_j}(0)$ (for $R_{\min}$ large enough that $(1 - \zeta) R_j \le (1 - \zeta/2)(R_j - 3)$).
+\end{enumerate}
+\end{lemma}
+
+We prove Lemma~\ref{lem:gluing} in Appendix~\ref{app:curved}.
+
+\subsection{Curved Initial Smooth Window, Capped Delayed Radii, and Proof of Theorem~\ref{thm:curved}}\label{subsec:curved-finish}
+
+Along a subsequential blow-up $\cM^{\lambda_i} \rightharpoonup \cS$ in normal coordinates we apply Lemma~\ref{lem:loc-mono}(1) on a finite cover of $[a'', b'] \subset (-\infty, 0)$, and with unit-regularity and Lemma~\ref{lem:point-picking} we deduce $\cM^{\lambda_i} \to \cS$ in $C^\infty_\loc(\bR^3 \times (-\infty, 0))$ (Appendix~\ref{app:curved}). Inside this smooth window we pick $R_{\mathrm{in}} \ge R_{\min} \ge 20$ and shift by $\tau_\shift \gg \tau_\mon$ so that $\widetilde{E}_0 := \widetilde{E}(\tau_\shift)$ is arbitrarily small and on $[\tau_\shift, \tau_\shift + 2]$ the flow $M(\tau)$ is smooth on $B_{2 R_{\mathrm{in}}}(0)$ with $(1 + R_{\mathrm{in}})|b(\tau)|$ arbitrarily small and $C^1$ graph norm over $S_{b(\tau)}$ below $\frac{1}{4}\varepsilon_\core$. We set $\widetilde{E}_j := \widetilde{E}(\tau_\shift + j)$ and $\tilde{a}_j := (\widetilde{E}_j - \widetilde{E}_{j+1})^{1/2} \ge \big(\int_j^{j+1} d_{g_{\tau_\shift + s}}(\tau_\shift + s)^2\, ds\big)^{1/2}$ by Lemma~\ref{lem:curved-mono}. By Chebyshev's inequality we pick regular slices $\tau_j \in [\tau_\shift + j + 0.2, \tau_\shift + j + 0.4] \cap \cT_\reg^\res$ with $d_{g_{\tau_j}}(\tau_j) \le \sqrt{5}\,\tilde{a}_j$.
+
+\begin{lemma}[Curved velocity bound and capped delayed-radius summation]\label{lem:curved-vel}
+With $Q \in (1, (1 - 2\zeta) e^{0.4})$ and $R_\capsub(j) := \sqrt{4(\tau_\shift + j)}$, define the capped delayed radius schedule
+\begin{equation}\label{eq:capped-radii}
+  r_j := \sqrt{8\log(1/\tilde{a}_j)}, \qquad
+  R_j := \min\!\Big\{Q^j R_{\mathrm{in}},\; \min_{0 \le i \le j} Q^{j-i} r_i,\; R_\capsub(j)\Big\} \qquad (j \ge 0).
+\end{equation}
+Then $R_0 = \min\{R_{\mathrm{in}}, r_0, R_\capsub(0)\} \le r_0$, and for $\tau_\shift$ large (so $R_\capsub(j+1) \le Q R_\capsub(j)$) the radii satisfy $R_{j+1} = \min\{Q R_j, r_{j+1}, R_\capsub(j+1)\}$. On every complete bootstrap interval:
+\begin{enumerate}
+  \item \emph{(Curved observation velocity)} The observation coordinates on $K' \times [\tau_j, \tau_{j+1}]$ satisfy
+  \begin{equation}\label{eq:curved-vel}
+    \begin{aligned}
+      \left|\frac{d}{d\tau}\big(b(\tau), x(\tau)\big)\right| &\le C\big(d_{g_\tau}(\tau) + e^{-\tau}\big) \qquad \text{for a.e.\ } \tau \in [\tau_j, \tau_{j+1}], \\
+      |b_{j+1} - b_j| &\le C\big(\tilde{a}_j + \tilde{a}_{j+1} + e^{-(\tau_\shift + j)}\big).
+    \end{aligned}
+  \end{equation}
+  \item \emph{(Chart-change smallness and metric closeness)} On $B_{2 R_j}(0)$, we have $\|g_{\tau_j} - g_\Eucl\|_{C^{m+3}(B_{2 R_j}(0))} \le C_m(\tau_\shift + j) e^{-(\tau_\shift + j)} \to 0$ uniformly, so Proposition~\ref{prop:comparison} with target tolerance $\varepsilon_1 = \frac{1}{4 e}\varepsilon_\weak$ applies at every step $j$, and $(1 + R_{j+1})|b_{j+1} - b_j|$ stays uniformly arbitrarily small for $\widetilde{E}_0$ small and $\tau_\shift$ large.
+  \item \emph{(Discrete gradient inequality and uniform finite-prefix length bound)} By Lemma~\ref{lem:gluing}(3) and monotonicity $\widetilde{E}_{j+1} \le \widetilde{E}(\tau_j)$,
+  \begin{equation}\label{eq:curved-disc-ls}
+    \widetilde{E}_{j+1}^{1-\theta} \le C'\Big(\tilde{a}_j + e^{-(1-\eta)R_j^2/8} + e^{-(1-\theta)(\tau_\shift + j)}\Big).
+  \end{equation}
+  With $p, \kappa, q, h_0, B(R)$ from~\eqref{eq:exponents}, $\beta_0 := \frac{1-\theta}{1-c} > 0$, and $\sigma := \min\{\beta_0, 4 h_0\} > 0$, for $\widetilde{E}_0$ sufficiently small and $\tau_\shift$ sufficiently large every available finite prefix satisfies
+  \begin{equation}\label{eq:curved-prefix}
+    \sum_{j=0}^n \tilde{a}_j \le 2\Big(C_6 \widetilde{E}_0^p + B(R_{\mathrm{in}}) + \frac{1}{1 - e^{-\sigma}} e^{-\sigma \tau_\shift}\Big).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+We prove Lemma~\ref{lem:curved-vel} in Appendix~\ref{app:curved}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:curved}]
+First we take $\widetilde{E}_0$ small and $R_{\mathrm{in}}, \tau_\shift$ large. By~\eqref{eq:curved-prefix} the partial sums $\sum_{j=0}^n \tilde{a}_j$ and $\sum_{j=0}^n e^{-(\tau_\shift + j)}$ stay arbitrarily small uniformly in $n$. Running the bootstrap-closing argument from Section~\ref{sec:all-times} with the curved metrics $g_\tau$ ($\eta_{g_\tau}^{(m)} \to 0$) in Proposition~\ref{prop:comparison}, we rule out any finite stopping time $L < \infty$. Hence
+\[
+  \int_0^\infty d_{g_{\tau_\shift + s}}(\tau_\shift + s)\, ds < \infty,
+\]
+$R_j \to \infty$, and $M(\tau) \to S$ in $C^\infty_\loc(\bR^3)$ with multiplicity one in fixed geodesic normal coordinates as $\tau \to \infty$, which establishes Assertions~(1) and~(2). For all-endpoint Brakke uniqueness, since $g_{\lambda_i}(X) = g(\lambda_i^{-1} X) \to g_\Eucl$ smoothly on $\bR^3$, every backward integral Brakke tangent flow $(\nu_s)_{s < 0}$ in rescaled normal coordinates is a Euclidean integral Brakke flow that obeys~\cite[(2.1)--(2.2)]{OAI26}; by dominated convergence we have $\nu_s = \cH^2 \llcorner (\sqrt{-s}\, S)$ for a.e.\ $s < 0$, and by~\cite[Lemma~2.1]{OAI26} equality extends to every $s < 0$.
+
+For Assertion~(3) we adapt the ancestor-multiplicity charging from Section~\ref{subsec:rates} and Appendix~\ref{app:rates} to~\eqref{eq:capped-radii} and~\eqref{eq:curved-disc-ls}, where one extra case $A^{1-\theta} \le 3 C' e^{-\sigma'(\tau_\shift + m)}$ ($\sigma' := \min\{1 - \theta, \frac{1}{2}(1 - \eta)\} > 0$) occurs at bad $j \in \{m, \dots, 2m - 1\}$. That adds only $C_9 e^{-c_9 m} \ll (M 2^{-\beta(k+1)})^{\alpha_0}$ to~\eqref{eq:dyadic-rec} and $O(e^{-\sigma m}) \ll m^{-\gamma_\rate}$ to $\widetilde{T}_m := \sum_{j=m}^\infty \tilde{a}_j$, hence~\eqref{eq:rates-energy}--\eqref{eq:rates-ck} and smooth graphicality on $B_{c_0\sqrt{\log\tau}}(0)$ hold in $(N^3, g)$. When $S$ is compact, replacing the Euclidean speed-$4$ spheres of Section~\ref{subsec:isolation} with strict curved speed-$5$ spheres of initial radius $2.4 r_1$ keeps the fixed collar empty through $t_2 = t_0 + 0.1 r_1^2$ ($2.4^2 - 5(1.1) = 0.26 > 0$), and Brakke subtraction gives two-sided isolation and post-extinction emptiness on $B_{\rho_0}^g(x_0)$ (Appendix~\ref{app:curved}). By Assertion~(1) the asymptotic conical links and cylindrical axes are uniquely fixed in $T_{x_0} N^3$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+In $\bR^3$ we proved the backward part of the tangent-flow uniqueness conjecture~\cite[Conjecture~5.2]{Has25} at every singular time for every bounded almost-regular flow without assuming cylinder rigidity~\cite[Problem~5.1]{Has25} (Theorems~\ref{thm:all-times} and~\ref{thm:rates}). In curved three-manifolds $(N^3, g)$ we proved uniqueness, polynomial rates, and compact-shrinker isolation whenever every backward tangent flow is a multiplicity-one shrinker with separated ends (Theorem~\ref{thm:curved}). Three natural questions remain open.
+
+\needspace{5\baselineskip}
+\begin{openquestion}[Unconditional curved multiplicity one and separated ends]\label{oq:curved-m1}
+Let $\cM$ be a bounded almost-regular mean curvature flow that starts from a smooth compact connected embedded surface $M_0$ in a closed or bounded-geometry smooth Riemannian three-manifold $(N^3, g)$. Is every backward tangent flow at every singular point $(x_0, t_0)$ a multiplicity-one smooth properly embedded self-shrinker with finitely many pairwise separated ends, each smoothly asymptotic to a regular cone or a round cylinder? If this holds, then by Theorem~\ref{thm:curved} we would obtain unconditional all-times tangent-flow uniqueness in $(N^3, g)$.
+\end{openquestion}
+
+\needspace{5\baselineskip}
+\begin{openquestion}[Optimal convergence exponents for non-cylindrical shrinkers]\label{oq:rates}
+In Theorem~\ref{thm:rates}(2) we proved that $E(\tau) \le C \tau^{-1/(1-2p)}$ for every $p \in (0, \theta)$, where $\theta \in (0, 1/2)$ is the \L{}ojasiewicz exponent of $S$. If a non-cylindrical self-shrinker $S$ with a cylindrical end exists, can its rescaled flow $M(\tau)$ decay at a slow polynomial rate $\tau^{-\gamma}$ as $t \uparrow t_0$, or does a sharper spectral gap along cylindrical and conical ends force a single universal exponent independent of $S$?
+\end{openquestion}
+
+\needspace{5\baselineskip}
+\begin{openquestion}[Higher-dimensional all-times uniqueness]\label{oq:high-dim}
+For embedded hypersurfaces $M_0^n \subset \bR^{n+1}$ ($n \ge 3$), where higher-multiplicity planes, generalized cylinders $S^k \times \bR^{n-k}$, and non-isolated singular sets can occur, to what extent can we pair weak-flow pseudolocality with single-slice \L{}ojasiewicz--Simon transfer to prove tangent-flow uniqueness at arbitrary singular times past $T_1$?
+\end{openquestion}
+
+\appendix
+
+\section{Normal-Coordinate Monotonicity and Intrinsic Point-Picking}\label{app:mono-pointpick}
+
+In this appendix we prove Lemma~\ref{lem:loc-mono} and the scale-invariant intrinsic $K_{2,\alpha}^g$ curvature bound~\eqref{eq:scale-inv-curv} used in Theorem~\ref{thm:pseudoloc}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:loc-mono}]
+Fix $(y, t) \in B_{1/4}(0) \times (0, T]$. We work in $g$-geodesic normal coordinates $Z = \exp_y^{-1}(z) \in B_{3/2}(0) \subset T_y N \cong \bR^3$ centered at $y$, where we identify $T_y N$ with $\bR^3$ through a $g_y$-orthonormal frame within $O(\eta_g)$ of the coordinate basis. On $B_1(0)$ we have
+\begin{equation}\label{eq:normal-metric}
+  g_{ij}(Z) = \delta_{ij} + O(\eta_g |Z|^2), \qquad \partial_k g_{ij}(Z) = O(\eta_g |Z|), \qquad |\Rm_g|_g \le C \eta_g.
+\end{equation}
+By the Gauss lemma we have $r(Z) := d_g(z, y) = |Z|$ on $B_1(0)$. We set $\vec{x}_g := r \nabla_g r$, so that $|\vec{x}_g|_g = r$, and by Hessian comparison under $|\Rm_g|_g \le C \eta_g$ we have
+\begin{equation}\label{eq:hess-comp}
+  \langle \nabla^g_X \vec{x}_g, X \rangle_g = |X|_g^2 + O(\eta_g r^2) |X|_g^2 \qquad \forall\, X \in T_z N.
+\end{equation}
+For $0 \le s < t$ we write $\rho(Z, s) := \rho_{(y,t)}^g(z, s) = \frac{1}{4\pi(t - s)} e^{-r^2/(4(t - s))}$, and we choose $\chi_y(Z) = \chi(r(Z)) \in C_c^\infty(B_1(0); [0, 1])$ so that $\chi \equiv 1$ on $B_{3/4}(0)$ and $|\nabla_g \chi_y|_g + |\nabla^2_g \chi_y|_g \le C$. Next we test the integral Brakke inequality in $(B_2(0), g)$ against $u(Z, s) := \chi_y(Z)^2 \rho(Z, s)$. At almost every $s \in (0, t)$ the integral varifold $\mu_s$ has locally $L^2$-integrable generalized mean curvature $\vec{H}_g$ orthogonal to the approximate tangent plane $\Sigma = T_Z \mu_s$, so by the varifold first-variation identity for $X = \nabla_g(\chi_y^2 \rho)$ we have
+\[
+  0 = \int \Big(\tr_\Sigma\big(\Hess_g(\chi_y^2 \rho)\big) + \langle \nabla_g(\chi_y^2 \rho), \vec{H}_g \rangle_g\Big)\, d\mu_s.
+\]
+From $\partial_s \rho = \big(\frac{1}{t - s} - \frac{r^2}{4(t - s)^2}\big)\rho$, $\nabla_g \rho = -\frac{\rho}{2(t - s)}\vec{x}_g$, and~\eqref{eq:hess-comp} we compute
+\[
+  \tr_\Sigma(\Hess_g \rho) = \left(-\frac{1}{t - s} + \frac{O(\eta_g r^2)}{t - s} + \frac{r^2 - |\vec{x}_g^\perp|_g^2}{4(t - s)^2}\right)\rho.
+\]
+Adding this zero first-variation integral to the Brakke integrand $\partial_s(\chi_y^2 \rho) + \langle \nabla_g(\chi_y^2 \rho), \vec{H}_g \rangle_g - \chi_y^2 \rho |\vec{H}_g|_g^2$ and completing the square gives
+\begin{align*}
+  \overline{D}_s \int \chi_y^2 \rho\, d\mu_s
+  &\le \int \chi_y^2 \rho \left(-\left|\vec{H}_g + \frac{\vec{x}_g^\perp}{2(t - s)}\right|_g^2 + \frac{C \eta_g r^2}{t - s}\right) d\mu_s \\
+  &\quad + \int \Big(4\chi_y \rho \langle \nabla_g \chi_y, \vec{H}_g \rangle_g + 4\chi_y \langle \nabla^\top \chi_y, \nabla^\top \rho \rangle_g + \rho \tr_\Sigma(\Hess_g(\chi_y^2))\Big)\, d\mu_s.
+\end{align*}
+In the first cutoff term we write $\vec{H}_g = \big(\vec{H}_g + \frac{\vec{x}_g^\perp}{2(t - s)}\big) - \frac{\vec{x}_g^\perp}{2(t - s)}$ and apply Cauchy--Schwarz:
+\[
+  4\chi_y \rho \left\langle \nabla_g \chi_y,\, \vec{H}_g + \frac{\vec{x}_g^\perp}{2(t - s)} \right\rangle_g
+  \le \frac{1}{2} \chi_y^2 \rho \left|\vec{H}_g + \frac{\vec{x}_g^\perp}{2(t - s)}\right|_g^2 + 8\rho |\nabla_g \chi_y|_g^2.
+\]
+All remaining cutoff terms vanish outside $\{3/4 \le r \le 1\}$, where $\rho(Z, s) \le (4\pi(t - s))^{-1} e^{-9/(64(t - s))}$ and $|\nabla_g \rho|_g + \frac{r}{t - s}\rho \le C(t - s)^{-2} e^{-9/(64(t - s))}$. Since $\mu_s(B_1^g(y)) \le \Lambda$ and $9/64 > 1/10$, we use the exponential gap $9/64 - 1/10 > 0$ to absorb the negative powers of $t - s$ and bound the combined annulus terms by $C\Lambda e^{-1/(10(t - s))}$. For the interior curvature term we apply layer-cake integration against $\mu_s(B_\sigma^g(y)) \le \Lambda \sigma^2$:
+\[
+  \int_{B_1^g(y)} \frac{C \eta_g r^2}{t - s} \frac{1}{4\pi(t - s)} e^{-\frac{r^2}{4(t - s)}}\, d\mu_s
+  \le C' \Lambda \eta_g \int_0^\infty u^2 e^{-u}\, du = 2 C' \Lambda \eta_g,
+\]
+uniformly in $t - s > 0$. We integrate in $s$ from $0$ to $t - \tau^2$ (any nonpositive Brakke jump measures only help) and deduce
+\[
+  \int_{B_1^g(y)} \chi_y^2 \rho(\cdot, t - \tau^2)\, d\mu_{t - \tau^2}
+  \le \int_{B_1^g(y)} \chi_y^2 \rho(\cdot, 0)\, d\mu_0 + C \Lambda\big(\eta_g t + e^{-1/(10 t)}\big).
+\]
+Since $\chi_y \equiv 1$ on $B_{3/4}^g(y)$ and $\tau^2 \le t$, we bound the outer piece by
+\[
+  \int_{B_1^g(y) \setminus B_{3/4}^g(y)} \rho(\cdot, t - \tau^2)\, d\mu_{t - \tau^2} \le C\Lambda e^{-1/(10 \tau^2)} \le C\Lambda e^{-1/(10 t)},
+\]
+which proves Assertion~(1).
+
+For Assertion~(2) we split the $s = 0$ integral in~\eqref{eq:loc-mono-gen} into $B_1^g(y) \cap C_1(0)$ and $B_1^g(y) \setminus C_1(0)$.
+\begin{itemize}
+  \item On $B_1^g(y) \cap C_1(0)$ we express the initial Euclidean graph $z = (w, f(w))$ ($|Df| < \varepsilon$) in normal coordinates $\exp_y^{-1}$. Its slope is at most $\varepsilon + C\eta_g$ and horizontal projection alters distances by at most $1 + C\eta_g$, hence the area element is at most $\sqrt{1 + (\varepsilon + C\eta_g)^2} \le (1 + C_1 \eta_g)\sqrt{1 + \varepsilon^2}$ uniformly as $\varepsilon \to 0$. Since $|Z|^2 \ge (1 - C\eta_g)|w - y_H|^2$, integrating the $2$-dimensional heat kernel over $\bR^2$ bounds this inner part by $(1 + C_1 \eta_g)\sqrt{1 + \varepsilon^2}$.
+  \item For $z \in B_1^g(y) \setminus C_1(0)$ we have $|z|_\Eucl \ge 1$, so $|z - y|_\Eucl \ge 3/4$ and $d_g(z, y) \ge \frac{3}{4}(1 - C\eta_g)$. We pick $\eta_1$ small enough that $\frac{9}{64}(1 - C\eta_1)^2 > \frac{1}{10}$ and apply layer-cake integration against $\mu_0(B_\sigma^g(y)) \le \Lambda \sigma^2$ ($0 < \sigma \le 1$) so that we bound the outer integral by $C\Lambda e^{-1/(10 t)}$, which proves~\eqref{eq:loc-mono-graph}. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Intrinsic scale-invariant $K_{2,\alpha}^g$ bound]\label{lem:point-picking}
+Fix $\alpha \in (0, 1/2)$ and let $\eta_1, \delta_0 > 0$ be as in Section~\ref{sec:pseudoloc}. There is a universal constant $C_\White = C_\White(\alpha) < \infty$ such that for every smooth Riemannian metric $g$ on $B_2(0)$ with $\|g - g_\Eucl\|_{C^3(B_2(0))} \le \eta_1$, every $0 < T < \delta_0^2$, and every classical smooth proper mean curvature flow $\cN$ in $(B_{1/4}(0), g) \times [0, T]$ satisfying the density ceiling~\eqref{eq:density-ceiling}, the estimate~\eqref{eq:scale-inv-curv} holds on $\cN \cap (B_{1/4}(0) \times (0, T])$.
+\end{lemma}
+
+\begin{proof}
+Fix $r' \in (0, 1/4)$ and set $U_{r', T} := B_{r'}(0) \times (0, T]$; its parabolic boundary distance is $d_P((y, t), \partial_P U_{r'}) := \min\{\sqrt{t},\, r' - |y|\}$. Since $\overline{U_{r', T}} \subset B_{1/4}(0) \times [0, T]$ lies inside the smooth region of $\cN$, the norm $K_{2,\alpha}^g(\cN, \cdot)$ is bounded on the compact set $\cN \cap \overline{U_{r', T}}$, hence
+\[
+  M_{r', T}(\cN) := \sup_{X \in \cN \cap U_{r', T}} d_P(X, \partial_P U_{r'})\, K_{2,\alpha}^g(\cN, X) < \infty.
+\]
+Suppose for contradiction that $M_i := M_{r'_i, T_i}(\cN^i) \to \infty$ along a sequence of flows $\cN^i$ in $(B_2(0), g^i)$ ($\|g^i - g_\Eucl\|_{C^3(B_2(0))} \le \eta_1$) that obey~\eqref{eq:density-ceiling}. We choose $X_i = (y_i, t_i) \in \cN^i \cap U_{r'_i, T_i}$ such that
+\[
+  d_P(X_i, \partial_P U_{r'_i})\, K_{2,\alpha}^{g^i}(\cN^i, X_i) \ge \tfrac{1}{2} M_i,
+\]
+and we put $\lambda_i := K_{2,\alpha}^{g^i}(\cN^i, X_i)$ and $\rho_i := d_P(X_i, \partial_P U_{r'_i})$. Then $\lambda_i \rho_i \ge \frac{1}{2} M_i \to \infty$ and $\lambda_i \ge 2 M_i \to \infty$. On $P_i := B_{\rho_i/2}(y_i) \times (t_i - \rho_i^2/4, t_i]$ every $Y \in \cN^i \cap P_i$ obeys $d_P(Y, \partial_P U_{r'_i}) \ge \rho_i/2$ and hence $K_{2,\alpha}^{g^i}(\cN^i, Y) \le 4\lambda_i$.
+
+Next we apply $L_i := L_{X_i}$, rescale parabolically around $X_i$ by $\lambda_i$, and restrict to rescaled times $s \le 0$:
+\[
+  \widetilde{\cN}^i := D_{\lambda_i}\big(L_i^{-1}(\cN^i - X_i)\big) \cap \{s \le 0\}, \qquad \widetilde{g}^i(Z) := L_i^* g^i\big(y_i + \lambda_i^{-1} L_i Z\big).
+\]
+On the exhausting cylinders $B_{\lambda_i \rho_i / 4}(0) \times (-\lambda_i^2 \rho_i^2 / 16, 0]$ we record five properties:
+\begin{enumerate}
+  \item Since $L_i^* g^i(y_i) = \delta$ and $\|g^i - g_\Eucl\|_{C^3(B_2(0))} \le \eta_1$, we have $\|\widetilde{g}^i - \delta\|_{C^3(B_R(0))} \to 0$ on every compact ball $B_R(0)$, so $\widetilde{g}^i \to g_\Eucl$ in $C^3_\loc(\bR^3)$ and $d_{\widetilde{g}^i}/|\cdot|_\Eucl \to 1$ locally uniformly.
+  \item By scale invariance of $K_{2,\alpha}$ we have $K_{2,\alpha}^{\widetilde{g}^i}(\widetilde{\cN}^i, (0, 0)) = 1$ and $K_{2,\alpha}^{\widetilde{g}^i}(\widetilde{\cN}^i, Y) \le 4$ on the exhausting cylinder, so the uniform single-graph radius $1/4$ rules out sheet collapse.
+  \item On any interior compact cylinder the bound $K_{2,\alpha}^{\widetilde{g}^i} \le 4$ controls the normal speed uniformly. If we push any $Y = (z, s) \in \widetilde{\cN}^i$ forward along its normal trajectory by a small fixed step $\tau_0 > 0$ (we stop at $s = 0$ if $s + \tau_0 > 0$) to $(z', \min\{s + \tau_0, 0\})$, then the backward chart of radius $1/4$ centered at $(z', \min\{s + \tau_0, 0\})$ covers a two-sided parabolic neighborhood of $Y$ up to $s = 0$. We extend the graph height past $s = 0$ with bounded $C^{2,\alpha}$ norm and obtain uniform two-sided White chart bounds~\cite[\S2.5]{Whi05}. On each chart the graph height $u^i$ solves the uniformly parabolic curved mean curvature flow equation whose coefficients are $C^{1,\alpha}$-bounded (from $\|\widetilde{g}^i\|_{C^3}$), so by interior parabolic Schauder estimates we deduce uniform $C^{3,\alpha}$ bounds on half-radius charts.
+  \item By~\cite[Theorem~2.6]{Whi05} and $C^{3,\alpha} \hookrightarrow C^{2,\alpha}$ we pass to a subsequence that converges in $C^{2,\alpha}_\loc(\bR^3 \times (-\infty, 0])$ to a smooth proper ancient Euclidean mean curvature flow $\widetilde{\cN}^\infty \subset \bR^3 \times (-\infty, 0]$.
+  \item Fix $X = (Y, S) \in \widetilde{\cN}^\infty$, $\tau > 0$, and $R > 0$. Once $i$ is so large that $\lambda_i^{-1}\tau \le \sqrt{t_i + \lambda_i^{-2} S}$ and $y_i + \lambda_i^{-1} L_i Y \in B_{1/4}(0)$, we apply~\eqref{eq:density-ceiling}, $C^2_\loc$ convergence on $B_R(Y)$, and $d_{\widetilde{g}^i}/|\cdot|_\Eucl \to 1$ to deduce
+  \[
+    \int_{\widetilde{\cN}^\infty_{S - \tau^2} \cap B_R(Y)} (4\pi \tau^2)^{-1} e^{-|Z - Y|^2/(4\tau^2)}\, d\cH^2 \le 1 + \frac{1}{2}\varepsilon_\White.
+  \]
+  As $R \to \infty$ we find $\Theta_\Eucl(\widetilde{\cN}^\infty, \infty) \le 1 + \frac{1}{2}\varepsilon_\White$. By~\cite[Propositions~2.10 and~3.2(1)]{Whi05} the limit $\widetilde{\cN}^\infty$ is a multiplicity-one flat plane $H \times (-\infty, 0]$. On $B_4(0) \times (-16, 0]$ the graphs of $\widetilde{\cN}^i$ over $H$ converge to zero in $C^{2,\alpha}$, so for large $i$ the $1/2$-dilate already meets the unit $C^{2,\alpha}$ bound on $B_1(0) \times (-1, 0]$. Thus $K_{2,\alpha}^{\widetilde{g}^i}(\widetilde{\cN}^i, (0, 0)) \le 1/2$, which contradicts $K_{2,\alpha}^{\widetilde{g}^i}(\widetilde{\cN}^i, (0, 0)) = 1$.
+\end{enumerate}
+
+From this contradiction we deduce a uniform bound on $M_{r', T}(\cN)$ independent of $r' \in (0, 1/4)$ and $T < \delta_0^2$. As $r' \uparrow 1/4$ we obtain $K_{2,\alpha}^g(\cN, X) \le C_\White / \min\{\sqrt{t}, \frac{1}{4} - |y|\}$. In unit coordinates we have $|\Gamma(g)| \le C\eta_g \le C\eta_1$, so $|A_g(X)|_g \le C(K_{2,\alpha}^g(\cN, X) + \eta_g)$. Since $\min\{\sqrt{t}, \frac{1}{4} - |y|\} \le 1/4$, we absorb $C\eta_g$ into $C_\White / \min\{\sqrt{t}, \frac{1}{4} - |y|\}$ and conclude~\eqref{eq:scale-inv-curv}.
+\end{proof}
+
+\begin{lemma}[Parabolic blow-up for complete graph preservation]\label{lem:blowup-graph}
+Under the contradiction setup of Section~\ref{sec:pseudoloc} with $\varepsilon_i \downarrow 0$, $\delta_i \downarrow 0$, $\eta_{g^i} \downarrow 0$, $0 < T_i < \delta_i^2$, and flows $\cN^i$ in $(B_2(0), g^i)$ obeying~\eqref{eq:density-ceiling},~\eqref{eq:scale-inv-curv},~\eqref{eq:macro-cone}--\eqref{eq:tangent-ball}, $\degop_2(\pi_t) = 1$, and~\eqref{eq:height-ok}, the complete-graph and slope bound~\eqref{eq:pseudoloc-graph} holds for all sufficiently large $i$.
+\end{lemma}
+
+\begin{proof}
+Suppose that~\eqref{eq:pseudoloc-graph} fails for arbitrarily large $i$. Since the height bound~\eqref{eq:height-ok} holds for large $i$, for each such $i$ we pick a time $t_i \in (0, T_i]$ and a point $p_i = (w_i, z_{3,i}) \in \cN^i_{t_i} \cap C_{\delta_i}(0)$ where either (a) $|\nu^i(p_i) \cdot e_3| \le (1 + (\upsilon/2)^2)^{-1/2}$ or (b) the vertical fiber of $\cN^i_{t_i} \cap C_{\delta_i}(0)$ over $w_i$ contains at least two points. Indeed, if $|\nu^i \cdot e_3| > (1 + (\upsilon/2)^2)^{-1/2}$ everywhere on $\cN^i_{t_i} \cap C_{\delta_i}(0)$ and every vertical fiber had at most one point, then $\degop_2(\pi_{t_i}) = 1$ would force exactly one point per fiber and hence a complete smooth graph of slope $\le \upsilon/2 < \upsilon$. We parabolically rescale around $(w_i, f_0^i(w_i), 0)$ by $\lambda_i := t_i^{-1/2} \to \infty$:
+\[
+  \widehat{\cN}^i := \big\{\big(\lambda_i(z - (w_i, f_0^i(w_i))),\; \lambda_i^2 s\big) : (z, s) \in \cN^i\big\}, \qquad
+  \widehat{g}^i(Y) := g^i\big((w_i, f_0^i(w_i)) + \lambda_i^{-1} Y\big).
+\]
+On the exhausting cylinders $B_{\lambda_i/10}(0) \times (0, 1]$ we have four properties:
+\begin{enumerate}
+  \item Since $\eta_{g^i} \to 0$, we have $\widehat{g}^i \to g_\Eucl$ in $C^3_\loc(\bR^3)$.
+  \item From~\eqref{eq:scale-inv-curv}, the two-sided White chart bounds in Lemma~\ref{lem:point-picking}, and interior parabolic Schauder estimates we deduce uniform local $C^{3,\alpha}$ graph bounds on compact subsets of $\bR^3 \times (0, 1]$ along with $\Theta_{\widehat{g}^i} \le 1 + \frac{1}{2}\varepsilon_\White$.
+  \item By~\eqref{eq:macro-cone}--\eqref{eq:tangent-ball}, for any fixed $R > 0$ and $K \ge 4$ every $(Y_H, \hat{z}_3) \in \widehat{\cN}^i_{\hat{t}} \cap (B_R(0) \times [-\lambda_i/8, \lambda_i/8])$ ($\hat{t} \in (0, 1]$) obeys $|\hat{z}_3| \le R\varepsilon_i + 2 K \varepsilon_i + \frac{5}{K}$. Thus no sheet over $w_i$ escapes to $|\hat{z}_3| \to \infty$, and every point over $w_i$ rescales to $(0, \hat{z}_3) \in \widehat{\cN}^i_1$ with $|\hat{z}_3| \to 0$.
+  \item By~\cite[Theorem~2.6]{Whi05} we extract a subsequence that converges in $C^{2,\alpha}_\loc(\bR^3 \times (0, 1])$ to a smooth proper Euclidean mean curvature flow $\widehat{\cN}^\infty$ supported in $\{\hat{z}_3 = 0\} \times (0, 1]$ whose density is $< 2$ and whose degree is $\degop_2 = 1$, hence $\{\hat{z}_3 = 0\} \times (0, 1]$ with multiplicity one.
+\end{enumerate}
+For large $i$ the slice $\widehat{\cN}^i_1 \cap (B_2(0) \times [-2, 2])$ is therefore a single smooth graph with $|\widehat{\nu}^i \cdot e_3| > (1 + (\upsilon/2)^2)^{-1/2}$ that contains every rescaled point over $w_i$, which contradicts both (a) and (b).
+\end{proof}
+
+\section{Slab-Comparison Error Modulus and Junction Smoothing}\label{app:comparison}
+
+In this appendix we complete the proof of Proposition~\ref{prop:comparison} from Section~\ref{sec:comparison}, and we keep the slab parameters $(r, s, \rho, h, J, A_0, \Delta_R, R_{\mathrm{comp}})$ that we fixed in~\eqref{eq:slab-params}.
+
+\begin{proof}[Completion of the Proof of Proposition~\ref{prop:comparison}]
+First we restrict $\eta_* \le \min\{\eta_0, \eta_1\}$, where $\eta_1$ is small enough that Euclidean shrinking spheres $\partial B_{\sqrt{\rho^2/4 - 5t}}^\Eucl(p)$ act as strict barriers in $(B_{2R}(0), g)$. Next we pick $\varepsilon_\slab \in (0, \min\{\varepsilon_1, \rho/8\})$ small enough that any normal graph over $S_b(t_k)$ of $C^1$ norm $< \varepsilon_\slab$ has slope $< \varepsilon$ in every entrance cylinder $C_r(x)$ centered at $x = y + u(y)\nu(y)$ ($y \in S_b(t_k)$).
+
+\medskip
+\noindent\emph{Single-slab coarse propagation and vanishing error modulus.}
+Fix a slab $[t_k, t_{k+1}]$ ($t_k = kh$, $t_{k+1} = \min\{(k+1)h, U\}$, so $0 < t_{k+1} - t_k \le h < \delta^2 r^2$) and a radius $R_k \in [(1 - \zeta)R, R]$. Assume inductively that $\cN_{t_k}$ is regular everywhere in $B_{R_k}(0)$ and is a complete smooth multiplicity-one normal graph over $S_b(t_k)$ in $B_{R_k}(0)$ whose $C^1$ norm is at most $\varepsilon_{\mathrm{in}, k} < \varepsilon_\slab$.
+
+\begin{enumerate}
+  \item \emph{(Coarse smooth evolution on $B_{R_k - A_0}(0) \times [t_k, t_{k+1}]$)} We apply Theorem~\ref{thm:pseudoloc} on $[0, t_{k+1} - t_k]$ (including $t_{k+1} = U$) to every entrance cylinder $C_r(x)$ for $y \in S_b(t_k) \cap B_{R_k - 10r}(0)$. On each retained cylinder $C_{s/2}(x) \times [t_k, t_{k+1}]$ the flow $\cN$ is a classical smooth multiplicity-one flow and a complete graph of slope $< \upsilon$ with uniform positive-time bounds~\eqref{eq:pseudoloc-curv}. By~\eqref{eq:slab-params} the shrinking spheres $\partial B_{\sqrt{\rho^2/4 - 5(t - t_k)}}^\Eucl(p)$ remain nonempty on $[t_k, t_{k+1}]$. By weak-set-flow avoidance every point of $\cN_t \cap B_{R_k - A_0}(0)$ stays within Euclidean distance $\rho$ of $S_b(t)$, and therefore lies inside a retained cylinder $C_{s/2}(x)$ where $\cN$ is smooth. No singularity enters $B_{R_k - A_0}(0) \times [t_k, t_{k+1}]$, so every point of $\cN_{t_{k+1}} \cap B_{R_k - A_0}(0)$ is regular, and by the degree-one normal projection assembly of~\cite[p.~93]{OAI26} we build a single classical smooth complete normal graph over $S_b(t)$ on $B_{R_k - A_0}(0) \times [t_k, t_{k+1}]$.
+  \item \emph{(Vanishing $C^1$ error modulus on $B_{R_k - A_0 - \Delta_R}(0) \times [t_k, t_{k+1}]$)} We claim that the $C^1$ normal graph error over $S_b(t)$ on $B_{R_k - A_0 - \Delta_R}(0) \times [t_k, t_{k+1}]$ tends to zero uniformly as $\varepsilon_{\mathrm{in}, k} + |\lambda(b, 0)| + R^{-1} + \eta_g \to 0$. Suppose not. Then we can pick a sequence $(\cN^i, b_i, R_i, g^i)$ with $\varepsilon_{\mathrm{in}, k, i} + |\lambda(b_i, 0)| + R_i^{-1} + \eta_{g^i} \to 0$, points $p_i \in \cN^i_{s_i} \cap B_{R_{k,i} - A_0 - \Delta_{R_i}}(0)$, and times $s_i \in [t_k, t_{k+1}]$ where the $C^1$ normal graph error is at least some fixed $\eta > 0$.
+  \begin{itemize}
+    \item \emph{Case 1 ($s_i - t_k \to 0$).} We repeat the refined-parameter argument of~\cite[pp.~93--94]{OAI26} and choose $(\upsilon', \varepsilon', \delta', \eta'_0, r', s', \rho', h_\eta)$ so that $C_0(\upsilon' + K r' + \omega_\refsub(h_\eta)) < \eta/2$. For large $i$ the point $p_i$ falls inside a refined output cylinder where the error is $< \eta/2$, which is a contradiction.
+    \item \emph{Case 2 ($\liminf(s_i - t_k) > 0$).} We recenter at the point $q_i \in S_{b_i}(s_i)$ closest to $p_i$. Since $p_i \in B_{R_{k,i} - A_0 - \Delta_{R_i}}(0)$, its distance to $\partial B_{R_{k,i} - A_0}(0)$ is at least $\Delta_{R_i} = \frac{\zeta R_i}{2J} \to \infty$, so the recentered smooth graphical domains exhaust $\bR^3$ as $i \to \infty$. On compact subsets of $\bR^3 \times (0, t_{k+1} - t_k]$ the recentered metrics converge in $C^3_\loc$ to $g_\Eucl$, while the recentered reference flows $S_{b_i}(t_k + \cdot)$ converge smoothly to an exact complete Euclidean mean curvature flow (either $\sqrt{1 - t_k - s}\, S_{b_\infty}$, a shrinking round cylinder, or a stationary plane~\cite[p.~92]{OAI26}). From~\eqref{eq:pseudoloc-curv} and parabolic Schauder estimates we extract a subsequence that converges in $C^{2,\alpha'}_\loc(\bR^3 \times (0, t_{k+1} - t_k])$ to a bounded classical normal graph $F + u\nu$ over the limit flow. On the smooth graphical slab~\eqref{eq:pseudoloc-curv} with $m = 0$ gives $|\partial_t u^i| \le C(1 + |H_{g^i}| + |A_{S_{b_i}}|) \le C'(t - t_k)^{-1/2}$, so $|u^i(y, t) - u^i(y, t_k)| \le 2 C'\sqrt{t - t_k}$. Passing to the limit we have $|u(y, s)| \le 2 C'\sqrt{s} \to 0$ as $s \downarrow 0$ uniformly on compact sets. Applying the supersolution maximum principle $\epsilon e^{Cs}(1 + |F|^2)$ of~\cite[p.~94]{OAI26} on the exhausted domain forces $u \equiv 0$, which contradicts error $\ge \eta$.
+  \end{itemize}
+\end{enumerate}
+
+\medskip
+\noindent\emph{Multi-slab induction and overlapping slab-junction smoothing.}
+We set $R_{k+1} := R_k - A_0 - \Delta_R$. Once $\varepsilon_0 + |\lambda(b, 0)| + R_{\mathrm{comp}}^{-1} + \eta_*$ is small enough, by the vanishing-modulus claim we keep the $C^1$ normal graph error at $t_{k+1}$ on $B_{R_{k+1}}(0)$ strictly below $\varepsilon_\slab$ and tending to zero as $\varepsilon_0 + |\lambda(b, 0)| + R^{-1} + \eta_g \to 0$. We induct over the fixed number $J$ of slabs and use $R_J = R - J(A_0 + \Delta_R) > (1 - \zeta)R$ to prove Assertion~(a) and the $C^1$ error modulus~\eqref{eq:comp-modulus}.
+
+To bound higher derivatives uniformly across $[t_*, U]$, including at every slab junction $t_k$ and at $t = U$, for any $t \in [t_*, U]$ we put $t_\lag := \max\{0,\, t - h/2\}$, so that $\min\{t_*, h/2\} \le t - t_\lag \le h/2 < \delta^2 r^2$. From the induction we already have a smooth graph on $B_{R_J}(0)$, where $R_J > (1 - 3\zeta/4)R = (1 - \zeta)R + \zeta R/4$ and $\zeta R/4 > J A_0 \ge A_0 + r$, so $R_J - A_0 > (1 - \zeta)R > (1 - \zeta')R$ for every $\zeta' \in (\zeta, 1)$ with the same $r$ and $h$. We apply Theorem~\ref{thm:pseudoloc} on $[t_\lag, t]$ with the fixed patch radius $r$ and deduce uniform $C^m$ curvature and graph derivative bounds~\eqref{eq:pseudoloc-curv} at time $t$ on $B_{(1-\zeta')R}(0)$, which proves Assertion~(b). For $m \ge 1$ the order-$(m - 1)$ curvature bound controls order-$(m + 1)$ derivatives of $u$ over $S_b(t)$ in terms of $\|g - g_\Eucl\|_{C^{m+3}(B_{2R}(0))}$; by interpolating between~\eqref{eq:comp-modulus} and these uniform $C^{m+1}$ bounds we upgrade the vanishing modulus to $C^m$ whenever $\eta_g^{(m)} \to 0$.
+\end{proof}
+
+\begin{proof}[Excluding a finite bootstrap stopping time in Section~\ref{sec:all-times}]
+Suppose for contradiction that the core bootstrap in Theorem~\ref{thm:all-times} stops at a finite first time $L < \infty$. Let $i$ be the largest integer with $i + 1 < L$. If no such integer exists, then $L \le 2$ and the initial smooth window $[0, 2]$ already extends past $L$. Otherwise $i + 1 < L \le i + 2$, hence $L - \tau_i \le 1.8 < 2$. We apply Proposition~\ref{prop:comparison} starting at $\tau_i$ on $[\tau_i, L]$, and we pair it with $\tau_{i-1}$ on $[\tau_i, \min\{L, \tau_i + 0.2\}]$ if $i \ge 1$ (or with the initial window if $i = 0$). Then $M(\tau)$ remains a classical smooth complete normal graph over $S$ on $K' \times [\tau_i, L]$ with uniform $C^k(K')$ bounds. Integrating $|\partial_\tau v| \le C|\Phi|$ on $K'$ over $[0, L]$ via~\eqref{eq:prefix-sum} on $[0, i+1]$ and $\int_{\tau_i}^L d(\tau)\, d\tau \le \sqrt{2}\, E(0)^{1/2}$ yields
+\[
+  \|v(\cdot, \tau) - v(\cdot, 0)\|_{L^2(K')} \le C\big(E(0)^p + B(R_{\mathrm{in}}) + E(0)^{1/2}\big) \qquad (\tau \in [0, L]).
+\]
+We interpolate on $K' \supset K$ against the uniform $C^k(K')$ bounds and find $\|v(\cdot, \tau)\|_{C^1(K)} < \frac{1}{2}\varepsilon_\core$ on $[0, L]$, which lies strictly inside the bootstrap threshold. By Proposition~\ref{prop:comparison} we therefore extend the bootstrap past $L$, a contradiction.
+\end{proof}
+
+\section{Polynomial Convergence Rates, Tail Summation, and Brakke Subtraction}\label{app:rates}
+
+In this appendix we complete the proof of Theorem~\ref{thm:rates}(2) from Section~\ref{subsec:rates}, where we keep the exponents $\alpha_0 = 2(1 - p)$, $\beta = \frac{1}{1 - 2p}$, and $\gamma_\rate = \frac{p}{1 - 2p}$ along with the good-index lower bound~\eqref{eq:good-lower}.
+
+\begin{proof}[Completion of the Proof of Theorem~\ref{thm:rates}(2)]
+Fix any integer $m \ge 2$ and put $A := E(2m) \in [0, E(0)]$. If $A = 0$ then the target bound $E(2m) \le M m^{-\beta}$ is immediate. We may therefore assume that $A > 0$, and we take $m$ large enough that $A \le A_0$, where we pick $A_0 \in (0, \min\{e^{-2}, (2C)^{-2/(1-\theta)}\})$ below. For every $j \in \{m, m+1, \dots, 2m - 1\}$ we have $j + 1 \le 2m$, and by monotonicity of $E$ we have $E(j+1) \ge A$.
+
+At any bad index $j \in \{m, \dots, 2m - 1\}$ we read off from~\eqref{eq:discrete-ls} and $a_j^{1-c} < e^{-(1-\eta)R_j^2/8}$ that
+\begin{equation}\label{eq:bad-upper}
+  A^{1-\theta} \le E(j+1)^{1-\theta} \le 2C e^{-(1-\eta)R_j^2/8}
+  = 2C \max\!\left\{e^{-\frac{1-\eta}{8} q^j R_{\mathrm{in}}^2},\; \max_{0 \le i \le j} a_i^{(1-\eta) q^{j-i}}\right\}.
+\end{equation}
+Since $0 < \eta < c$ and $a_j < 1$, we have $a_j^{1-\eta} < a_j^{1-c} < e^{-(1-\eta)R_j^2/8}$, so the maximum in~\eqref{eq:bad-upper} is never attained at $i = j$. One of three alternatives therefore holds:
+\begin{itemize}
+  \item \emph{(Alt.~1)} $A^{1-\theta} \le 2C e^{-\frac{1-\eta}{8} q^m R_{\mathrm{in}}^2}$;
+  \item \emph{(Alt.~2)} $A^{1-\theta} \le 2C \delta_E^{(1-\eta) q^{m/2}}$ (when some bad $j \in [m, 2m-1]$ has a maximizing ancestor $i(j) \le \lfloor m/2 \rfloor$);
+  \item \emph{(Alt.~3)} every bad $j \in \{m, \dots, 2m - 1\}$ has a maximizing ancestor $i(j) \in \{\lfloor m/2 \rfloor + 1, \dots, j - 1\}$ with jump length $\ell_j := j - i(j) \ge 1$ that obeys
+  \begin{equation}\label{eq:alt3}
+    A^{1-\theta} \le 2C a_{i(j)}^{(1-\eta) q^{\ell_j}} \le 2C \delta_E^{(1-\eta) q^{\ell_j}}.
+  \end{equation}
+\end{itemize}
+
+In \emph{(Alt.~3)} we take logarithms in the second inequality of~\eqref{eq:alt3}. Since $A \le A_0 < (2C)^{-2/(1-\theta)}$, we have $\log(2C) < \frac{1}{2}(1-\theta)\log(1/A)$ and hence $(1-\eta) q^{\ell_j} \log(1/\delta_E) \le \frac{3}{2}(1-\theta)\log(1/A)$. Thus $q^{\ell_j} \le C_4 \log(1/A)$ and $\ell_j \le C_5 \log\log(1/A) + C_6$ for every bad $j \in [m, 2m-1]$. Every ancestor $i \in \{\lfloor m/2 \rfloor + 1, \dots, 2m - 2\}$ therefore has multiplicity $N(i) := \#\{j \in [m, 2m-1] \text{ bad} : i(j) = i\} \le C_5 \log\log(1/A) + C_6$. Whenever $N(i) \ge 1$, from the first inequality of~\eqref{eq:alt3} with $\ell_j \ge 1$ and $\frac{2(1-\theta)}{(1-\eta) q} = \frac{\alpha_0}{\kappa q}$ we deduce
+\[
+  a_i^2 \ge \left(\frac{A^{1-\theta}}{2C}\right)^{\frac{2}{(1-\eta) q}}
+  = c_3 A^{\frac{\alpha_0}{\kappa q}} = c_3 A^{\alpha_0} \cdot A^{-c_5}, \qquad
+  c_5 := \alpha_0\!\left(1 - \frac{1}{\kappa q}\right) > 0,
+\]
+since $\kappa > 1$ and $q > 1$. Once we choose $A_0 > 0$ small enough that $A^{-c_5} \ge C_5 \log\log(1/A) + C_6$ for all $A \in (0, A_0]$, we have $a_i^2 \ge c_3 N(i) A^{\alpha_0}$ whenever $N(i) \ge 1$. Summing~\eqref{eq:good-lower} over all good $j \in [m, 2m-1]$ and $a_i^2 \ge c_3 N(i) A^{\alpha_0}$ over all ancestors $i \in (\lfloor m/2 \rfloor, 2m-1)$, we derive
+\[
+  2 E(\lfloor m/2 \rfloor)
+  \ge \sum_{\substack{j \in [m, 2m-1] \\ j \text{ good}}} a_j^2 + \sum_{i = \lfloor m/2 \rfloor + 1}^{2m-1} a_i^2
+  \ge \min\{c_2, c_3\}\Big(\#(\text{good } j) + \sum_i N(i)\Big) A^{\alpha_0}
+  = c_6 m A^{\alpha_0}.
+\]
+
+At $m = 2^k$ ($k \ge k_0$) with $u_k := E(2^k)$ (so $A = E(2m) = u_{k+1}$), \emph{(Alt.~1)}--\emph{(Alt.~3)} give the two-step dyadic recurrence~\eqref{eq:dyadic-rec}. Since $\alpha_0 \beta = 1 + \beta$, we prove $u_k \le M 2^{-\beta k}$ by induction on $k \ge k_0$. We pick $M \ge \big(C_7 2^{\beta(\alpha_0+1)}\big)^{1/(\alpha_0-1)}$ large enough to cover $k \le k_0$ (including $k_0 - 1$ and $k_0$) and to dominate the double-exponential term for every $k \ge k_0$. From the inductive bound $u_{k-1} \le M 2^{-\beta(k-1)}$ we have
+\[
+  C_7 2^{-k} u_{k-1} \le \big(C_7 M^{1-\alpha_0} 2^{\beta(\alpha_0+1)}\big)\big(M 2^{-\beta(k+1)}\big)^{\alpha_0} \le \big(M 2^{-\beta(k+1)}\big)^{\alpha_0},
+\]
+which closes the induction for all $k \ge 0$. By monotonicity of $E(\tau)$, for every $\tau \ge 2$ with $2^k \le \tau < 2^{k+1}$ we conclude that $E(\tau) \le E(2^k) \le M 2^\beta \tau^{-\frac{1}{1-2p}}$.
+
+Next we put $T_m := \sum_{j=m}^\infty a_j$ and split the indices $j \ge m$ into good and bad as in~\cite[Lemma~9.4]{OAI26}:
+\begin{itemize}
+  \item At good $j \ge m$ we have $E(j)^p - E(j+1)^p \ge c_1 a_j$, hence $\sum_{j \ge m \text{ good}} a_j \le C_0 E(m)^p \le C_0 C^p m^{-\gamma_\rate}$.
+  \item At bad $j \ge m$ we read off from~\cite[(9.19)]{OAI26} that $a_j \le e^{-h_0 q^j R_{\mathrm{in}}^2} + \sum_{0 \le i < \lfloor m/2 \rfloor} a_i^{\kappa q^{j-i}} + \sum_{\lfloor m/2 \rfloor \le i < j} a_i^{\kappa q^{j-i}}$. Summing over all bad $j \ge m$, we bound the first two sums by $C_2 e^{-c_3 q^{m/2}}$, and after swapping the order of summation in the third term we bound it by $\rho(\delta_{\lfloor m/2 \rfloor}) T_{\lfloor m/2 \rfloor}$, where $\delta_r := \sup_{i \ge r} a_i \to 0$ and $\rho(\delta) := \sum_{\ell \ge 1} \delta^{\kappa q^\ell - 1} \to 0$.
+\end{itemize}
+We pick $m_1 \ge 4$ so large that $\rho(\delta_{\lfloor m/2 \rfloor}) \le \frac{1}{4} 3^{-\gamma_\rate}$ and $e^{-c_3 q^{m/2}} \le m^{-\gamma_\rate}$ for every $m \ge m_1$. Since $\lfloor m/2 \rfloor \ge m/3$ for $m \ge 3$, we have $\lfloor m/2 \rfloor^{-\gamma_\rate} \le 3^{\gamma_\rate} m^{-\gamma_\rate}$ and hence
+\[
+  T_m \le (C_0 C^p + C_2) m^{-\gamma_\rate} + \frac{1}{4} 3^{-\gamma_\rate} T_{\lfloor m/2 \rfloor} \qquad \forall\, m \ge m_1.
+\]
+Once we choose $K \ge 2(C_0 C^p + C_2)$ large enough to cover the finitely many $m < m_1$, we conclude by induction that $T_m \le K m^{-\gamma_\rate}$ for every $m \ge 1$, which proves~\eqref{eq:rates-energy}.
+
+We integrate~\eqref{eq:obs-vel} over $[\tau, \infty)$ to deduce $|b(\tau)| + |x(\tau)| + \|v(\cdot, \tau)\|_{L^2(K_\obs)} \le C \int_\tau^\infty d(s)\, ds \le C T_{\lfloor\tau\rfloor} \le C' \tau^{-\gamma_\rate}$, which proves~\eqref{eq:rates-obs}. From $a_i \le K i^{-\gamma_\rate}$ we have $r_i = \sqrt{8\log(1/a_i)} \ge \sqrt{8\gamma_\rate \log i - C'}$. Splitting $0 \le i \le j$ in~\eqref{eq:delayed-radii} into $i \le j/2$ (where $Q^{j-i} r_i \ge Q^{j/2} R_{\min} \gg \sqrt{\log j}$) and $i > j/2$, we infer that $R_j \ge 2 c_0 \sqrt{\log(j + 2)}$ for all $j \ge 1$.
+
+By the graphical-radius induction that we proved in Theorem~\ref{thm:all-times}, $M(\tau)$ is a classical smooth multiplicity-one normal graph over $S_{b_j}$ on $B_{(1-2\zeta)R_j}(0)$ for every $\tau \in [\tau_j, \tau_{j+1}]$. For $j \ge 1$ we have $\tau \le j + 2$ on that interval, and $R_j \ge 2 c_0 \sqrt{\log(j + 2)}$ with $2(1 - 2\zeta) > 1$, so that ball contains $B_{c_0\sqrt{\log\tau}}(0)$. By~\eqref{eq:rates-obs} we have $(1 + c_0\sqrt{\log\tau})|b_j| \le C\sqrt{\log\tau}\,\tau^{-\gamma_\rate} \to 0$. Undoing the clock shift $\tau_\abs = \tau_\shift + \tau$ changes $\tau^{-\gamma_\rate}$ and $\sqrt{\log\tau}$ by at most a constant factor, so $M(\tau)$ is a classical smooth multiplicity-one normal graph over $S$ on $B_{c_0\sqrt{\log\tau}}(0)$ for all large $\tau$. Finally we apply Gagliardo--Nirenberg interpolation between $\|v(\cdot, \tau)\|_{L^2(K_\obs)} \le C' \tau^{-\gamma_\rate}$ and the uniform $C^M(K_\obs)$ bounds from Theorem~\ref{thm:all-times}(1) to prove~\eqref{eq:rates-ck}.
+\end{proof}
+
+\begin{proof}[Brakke subtraction details for Theorem~\ref{thm:rates}(3)]
+We keep the fixed empty collar~\eqref{eq:empty-collar}, cutoff $\phi$, measure $\nu_t := \mu_t \llcorner B_{2 R_S r_1}(x_0)$, and smooth compact flow
+\[
+  \Sigma_t := \sqrt{t_0 - t}\,\Sigma(-\log(t_0 - t)) \subset B_{R_S\sqrt{t_0 - t}}(x_0) \subset B_{R_S r_1}(x_0) \subset B_{\rho_0}(x_0)
+\]
+whose measure is $\mu_t^\Sigma := \cH^2 \llcorner \Sigma_t \le \nu_t$ on $[t_1, t_0)$, and we check both sides of $t_0$:
+\begin{itemize}
+  \item \emph{Uniqueness and smoothness on $[t_1, t_0)$.} We set $\tilde{\nu}_t := \nu_t - \mu_t^\Sigma \ge 0$ on $[t_1, t_0)$. At $t = t_1$ we have $\cM_{t_1} \cap B_{2 R_S r_1}(x_0) = \Sigma_{t_1}$, hence $\tilde{\nu}_{t_1} = 0$. Testing the Brakke inequality for $\cM$ against $\phi$ and using $\nabla\phi \equiv 0$ on $\supp\nu_t$ from~\eqref{eq:empty-collar}, we have $\int \phi\, d\nu_t - \int \phi\, d\nu_{t_1} \le -\int_{t_1}^t \int |H|^2\, d\nu_s\, ds$. For the smooth compact flow $\Sigma_t$ the same relation holds with equality, and since $\Sigma_s$ is a smooth component of $\cM_{\reg, s}$, the generalized mean curvature of $\nu_s$ agrees with the classical mean curvature of $\Sigma_s$ on $\Sigma_s$. Subtracting the two relations we deduce
+  \[
+    0 \le \tilde{\nu}_t(B_{\rho_0}(x_0)) = \int \phi\, d\tilde{\nu}_t \le -\int_{t_1}^t \int |H|^2\, d\tilde{\nu}_s\, ds \le 0 \qquad \forall\, t \in [t_1, t_0).
+  \]
+  Thus $\nu_t = \mu_t^\Sigma$ for every $t \in [t_1, t_0)$. Since every support point $X$ of a unit-regular Brakke flow satisfies $\Theta(\cM, X) \ge 1$~\cite[\S7, p.~1513]{Whi05}, $\cM$ contains no point outside $\{(\Sigma_t, t)\}$ in $B_{\rho_0}(x_0) \times (t_1, t_0)$, and since $\cM$ is closed its slice in $B_{\rho_0}(x_0)$ at $t = t_0$ is $\{x_0\}$.
+  \item \emph{Complete local extinction on $(t_0, t_2] \cap I$.} If $t_0 = \sup I$, then $(t_0, t_0 + \delta_0) \cap I$ is empty. Otherwise $t_2 > t_0$, and testing the Brakke inequality against $\phi$ from any $t \in [t_1, t_0)$ to any $t' \in [t_0, t_2] \cap I$ we deduce
+  \[
+    0 \le \mu_{t'}(B_{\rho_0}(x_0)) = \int \phi\, d\mu_{t'} \le \int \phi\, d\mu_t = \cH^2(\Sigma_t) = (t_0 - t)\big(\cH^2(S) + o(1)\big) \xrightarrow{t \uparrow t_0} 0.
+  \]
+  Thus $\mu_{t'}(B_{\rho_0}(x_0)) = 0$ for every $t' \in [t_0, t_2] \cap I$, and from $\Theta(\cM, X) \ge 1$~\cite[\S7, p.~1513]{Whi05} we conclude that $\cM_{t'} \cap B_{\rho_0}(x_0) = \emptyset$ for all $t' \in (t_0, t_2] \cap I$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Curved Monotonicity, Tail Gluing, and Capped Delayed Radii}\label{app:curved}
+
+In this appendix we prove Lemmas~\ref{lem:curved-mono},~\ref{lem:gluing}, and~\ref{lem:curved-vel}, along with the curved initial smooth tangent window that we used in Section~\ref{subsec:curved-finish}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:curved-mono}]
+We put $\tilde{\rho}(x, t) := (t_0 - t)^{-1} e^{-|x|^2/(4(t_0 - t))}$. We test the integral Brakke inequality in $(N^3, g)$ against $\varphi = \psi \tilde{\rho} \in C_c^2(B_{\varrho_0}(0))$ and apply the varifold first-variation identity to $X = \psi \nabla^g \tilde{\rho}$, so that at a.e.\ $t$ we have
+\[
+  0 = \int \Big(\psi \divop_M^g(\nabla^g \tilde{\rho}) + \langle (\nabla^g \psi)^\top, (\nabla^g \tilde{\rho})^\top \rangle_g + \psi \langle \nabla^g \tilde{\rho}, H_g \rangle_g\Big)\, d\mu_t^g.
+\]
+Adding this zero integral to the Brakke inequality and completing the square on $-|H_g|_g^2 \psi \tilde{\rho} + 2\psi \langle \nabla^g \tilde{\rho}, H_g \rangle_g$, we derive
+\[
+  \overline{D}_t F_\loc(t)
+  \le -\int \psi \tilde{\rho} \left|H_g - \frac{(\nabla^g \tilde{\rho})^\perp}{\tilde{\rho}}\right|_g^2 d\mu_t^g
+  + \int \psi \left(\divop_M^g(\nabla^g \tilde{\rho}) + \partial_t \tilde{\rho} + \frac{|(\nabla^g \tilde{\rho})^\perp|_g^2}{\tilde{\rho}}\right) d\mu_t^g
+  + \cR_\cut(t),
+\]
+where $\cR_\cut(t) := \int_{A_{\varrho_0}} \big(\tilde{\rho} \langle \nabla^g \psi, H_g \rangle_g + \langle (\nabla^g \psi)^\top, (\nabla^g \tilde{\rho})^\top \rangle_g\big)\, d\mu_t^g$. By the Gauss lemma and Hessian comparison the leading interior terms cancel, and what remains is $-\frac{\psi \tilde{\rho}}{2(t_0 - t)} \tr_M(E_\curv) \le C_1 \frac{r^2}{t_0 - t}\psi \tilde{\rho}$. On $A_{\varrho_0}$ we apply Young's inequality to absorb the mean-curvature term into $-\int_{A_{\varrho_0}} \psi \tilde{\rho} |H_g - (\nabla^g \tilde{\rho})^\perp / \tilde{\rho}|_g^2\, d\mu_t^g$. The remainder is bounded by $C(\Lambda, \varrho_0)(1 + (t_0 - t)^{-1})(t_0 - t)^{-1} e^{-\varrho_0^2/(16(t_0 - t))}$, while the entire inner-ball dissipation on $B_{\varrho_0/2}(0)$ keeps coefficient $1$.
+
+Multiplying by $\frac{dt}{d\tau} = e^{-\tau}$ turns the inner-ball dissipation into $-d_{g_\tau}(\tau)^2$. By dyadic summation against $\mu_\tau^{g_\tau}(B_R(0)) \le \Lambda R^2$ ($R \le \varrho_0 e^{\tau/2}$) we bound the interior curvature term by
+\[
+  C_1 e^{-\tau} \int_{B_{\varrho_0 e^{\tau/2}}(0)} |X|^2 \psi(e^{-\tau/2} X) e^{-|X|^2/4}\, d\mu_\tau^{g_\tau}(X) \le C_1 C_2(\Lambda) e^{-\tau},
+\]
+and we bound the annulus error by $C_3(\Lambda, \varrho_0) e^{-\tau}$ for $\tau \ge \tau_\mon$. Setting $C_* := C_1 C_2(\Lambda) + C_3(\Lambda, \varrho_0)$ and integrating over $[\tau_1, \tau_2]$, we prove~\eqref{eq:curved-mono}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:gluing}]
+First we verify the global area-ratio bound~\cite[(8.2)]{OAI26} for $\widetilde{M}_j$. On $B_{R_j - 2}(0)$ the surface $\widetilde{M}_j$ coincides with $M(\tau_j)$ and we have $(1 - o(1))\delta \le g_{\tau_j} \le (1 + o(1))\delta$. Fix any $y \in \bR^3$ and $r > 0$. If $r \le R_j$, then $2r \le 4\sqrt{\tau_j} \ll \varrho_0 e^{\tau_j/2}$, so $\cH^2_\Eucl(\widetilde{M}_j \cap B_{R_j - 2} \cap B_r(y)) \le 2\mu_{\tau_j}^{g_{\tau_j}}(B_{2r}^{g_{\tau_j}}(y)) \le 8\Lambda r^2$. If $r > R_j$, since $\widetilde{M}_j \cap B_{R_j - 2} \subset B_{R_j}(0)$ we have $\cH^2_\Eucl(\widetilde{M}_j \cap B_{R_j - 2} \cap B_r(y)) \le 2\mu_{\tau_j}^{g_{\tau_j}}(B_{2 R_j}^{g_{\tau_j}}(0)) \le 8\Lambda R_j^2 < 8\Lambda r^2$. Outside $B_{R_j - 2}(0)$ the surface $\widetilde{M}_j$ is a $C^2$-bounded normal graph over $S_{b_j}$ whose height is at most $\varepsilon_\weak$. For $r < \iota/4$ we bound the exterior area from uniform bounded geometry and tubular reach $\iota$, while for $r \ge \iota/4$ the inequality $r + \varepsilon_\weak \le 2r$ gives a bound of the same form, so we have $C_0 \Lambda_S r^2$ for every $r > 0$. Adding the inner and outer estimates gives~\cite[(8.2)]{OAI26} with $\Lambda_\Eucl = 8\Lambda + C_0 \Lambda_S$.
+
+For~(1), on $B_{R_j - 2}(0)$ we have $\psi(e^{-\tau_j/2} X) \equiv 1$ and $|J_{\tau_j} - 1| \le C_0' e^{-\tau_j} |X|^2$, so we use the area-ratio bound and Gaussian weight to absorb $|X|^2$ and bound the inner difference by $C(\Lambda) e^{-\tau_j}$. Outside $B_{R_j - 2}(0)$ we apply layer-cake integration to bound both Gaussian tails by $C_4 (1 + R_j^2) e^{-(R_j - 2)^2/4}$.
+
+For~(2) we split $\widetilde{M}_j$ into three regions:
+\begin{itemize}
+  \item \emph{Inner ball $B_{R_j - 2}(0)$.} Here $\widetilde{M}_j = M(\tau_j)$ obeys $|A_\Eucl| \le C_A$. By~\eqref{eq:gtau-1}--\eqref{eq:gtau-2} we have
+  \[
+    |H_{g_{\tau_j}}(X) - H_\Eucl(X)| \le C e^{-\tau_j}\big(|X|^2 |A_\Eucl| + |X|\big) \le C' e^{-\tau_j}(1 + |X|^2),
+  \]
+  \[
+    \left|\frac{(X^\perp)_{g_{\tau_j}}}{2} - \frac{(X^\perp)_\Eucl}{2}\right| \le C' e^{-\tau_j} |X|^3.
+  \]
+  We square and integrate against $e^{-|X|^2/4}$, and we absorb $(1 + |X|^6)$ via the quadratic area-ratio bound so that $\|\Phi^\Eucl_{M(\tau_j)} - \Phi_{g_{\tau_j}}\|_{L^2_G(B_{R_j - 2})} \le C_5(\Lambda, C_A) e^{-\tau_j}$, independently of $R_j$. Since $R_j^2 \le 4\tau_j \ll e^{\tau_j}$, the metric and area element on $B_{R_j - 2}(0)$ match the Euclidean ones up to $1 + o(1)$, so $\|\Phi_{g_{\tau_j}}\|_{L^2_G(B_{R_j - 2}, \Eucl)} \le 2 d_{g_{\tau_j}}(\tau_j)$. By the triangle inequality we conclude $\|\Phi^\Eucl_{M(\tau_j)}\|_{L^2_G(B_{R_j - 2})} \le 2 d_{g_{\tau_j}}(\tau_j) + C_5 e^{-\tau_j}$.
+  \item \emph{Cutoff collar $B_{R_j}(0) \setminus B_{R_j - 2}(0)$.} From uniform $C^2$ bounds on $\varphi_j u_j$ we have $|\Phi^\Eucl_{\widetilde{M}_j}| \le C(1 + R_j)$, so the $L^2_G$-norm on the collar is at most $C(1 + R_j)^2 e^{-(R_j - 2)^2/8}$. Since $(R_j - 2)^2 - (R_j - 3)^2 = 2 R_j - 5 \ge R_j$ for $R_j \ge 20$, the factor $C(1 + R_j)^2 e^{-R_j/8}$ is bounded by a constant $C_\col$ independent of $R_j$, which gives $C_\col e^{-(R_j - 3)^2/8}$.
+  \item \emph{Exterior $\bR^3 \setminus B_{R_j}(0)$.} Here $\widetilde{M}_j = S_{b_j}$, whose shrinker defect is supported strictly inside $K_0 \subset B_{R_j}(0)$~\cite[\S3]{OAI26}, so $\Phi^\Eucl_{\widetilde{M}_j} \equiv 0$.
+\end{itemize}
+
+For~(3) we apply~\cite[Proposition~8.1]{OAI26} to $\widetilde{M}_j$ at radius $R_j' = R_j - 3$ with parameter $\eta/2$. Since $(1 - \eta/2)(R_j - 3)^2 - (1 - \eta) R_j^2 = \frac{\eta}{2} R_j^2 - 6(1 - \eta/2) R_j + 9(1 - \eta/2) \ge 0$ once $R_j \ge 12/\eta$, we have $e^{-(1-\eta/2)(R_j - 3)^2/8} \le C_\eta e^{-(1-\eta)R_j^2/8}$ for $R_j \ge R_{\min}$. Combining this with~(1) gives $\widetilde{E}(\tau_j) \le |F_\Eucl(\widetilde{M}_j) - F(S)| + (C_4 + C_*) e^{-\tau_j} + C_4(1 + R_j^2) e^{-(R_j - 2)^2/4}$. We raise both sides to the power $1 - \theta \in (1/2, 1)$ by subadditivity of $s \mapsto s^{1-\theta}$, use $((1 + R_j^2) e^{-(R_j - 2)^2/4})^{1-\theta} \le C_\eta e^{-(1-\eta)R_j^2/8}$, and deduce~\eqref{eq:curved-ls}. If we also have $d_{g_{\tau_j}}(\tau_j) \le \sqrt{5}\, e^{-R_j^2/8}$, then $R_j \le \sqrt{4\tau_j}$ gives $e^{-\tau_j} \le e^{-R_j^2/4} < e^{-(R_j')^2/8}$, so by~(2) we bound $\|\Phi^\Eucl_{\widetilde{M}_j}\|_{L^2_G(\widetilde{M}_j)} \le (2\sqrt{5} + C_5 + C_\col) e^{-(R_j')^2/8}$ and thus satisfy~\cite[(9.1)]{OAI26} at radius $R_j' = R_j - 3$. Since $\widetilde{M}_j = M(\tau_j)$ on $B_{R_j - 2}(0) \supset B_{R_j'}(0)$ and carries the fixed-order interior curvature bounds (from Proposition~\ref{prop:comparison} at step $j - 1$, or from the initial smooth window at $j = 0$), we apply~\cite[Lemma~9.1]{OAI26} to $\widetilde{M}_j$ at radius $R_j'$ and deduce the improved graph bound for $M(\tau_j)$ on $B_{(1-\zeta/2)R_j'}(0) \supset B_{(1-\zeta)R_j}(0)$.
+\end{proof}
+
+\begin{proof}[Curved initial smooth tangent window and Proof of Lemma~\ref{lem:curved-vel}]
+First we establish smooth local convergence along a subsequential tangent blow-up $\cM^{\lambda_i} \rightharpoonup \cS$ in geodesic normal coordinates, where $g_{\lambda_i}(X) := g(\lambda_i^{-1} X) \to g_\Eucl$ smoothly on $\bR^3$. Given any compact box $K' \times [a', b'] \subset \bR^3 \times (-\infty, 0)$ we choose $K'' \times [a'', b']$ with $K' \Subset \Int K''$ and $a'' < a' < b' < 0$. Since $\cS$ is smooth, properly embedded, and has multiplicity one, we pick $r_\win \in (0, \min\{\frac{1}{8\sqrt{2}}, \frac{1}{2}\sqrt{a' - a''}\})$ (so that $2 r_\win^2 \le 1/64$) small enough that $C_1 \Lambda e^{-1/(20 r_\win^2)} < \frac{1}{8}\varepsilon_\White$ and so that for every $(y, s) \in K'' \times [a'', b']$ and every $\Delta s \in [r_\win^2, 2 r_\win^2]$ the localized Euclidean Gaussian integral of $\cS$ at time $s - \Delta s$ against $\chi_y^2 \rho_{(y,s)}^\Eucl(\cdot, s - \Delta s)$ is $< 1 + \frac{1}{4}\varepsilon_\White$.
+
+Next we divide $[a'', b']$ into finitely many closed subintervals $J_1, \dots, J_L$ of length at most $\frac{1}{2} r_\win^2$. For each $\ell$ the interval $[\min J_\ell - \frac{3}{2} r_\win^2,\, \min J_\ell - r_\win^2]$ has positive Lebesgue measure $\frac{1}{2} r_\win^2$; since $\mu_s^{\lambda_i} \rightharpoonup \cH^2 \llcorner (\sqrt{-s}\, S)$ for a.e.\ $s < 0$, we pick a weak-convergence slice $s_\ell$ in that interval so that $s - s_\ell \in [r_\win^2, 2 r_\win^2]$ for all $s \in J_\ell$. At $s_\ell$ the test family $\{(y, s) \mapsto \chi_y^2 \rho_{(y,s)}^{g_{\lambda_i}}(\cdot, s_\ell) : y \in K'',\, s \in J_\ell\}$ is equicontinuous and converges uniformly to its Euclidean limit; when we pass to a finite net via the local area-ratio bound, the weak convergence becomes uniform on $K'' \times J_\ell$. We apply Lemma~\ref{lem:loc-mono}(1) (which requires no initial graph, with $t = s - s_\ell \le 2 r_\win^2 \le 1/64$ and $C_1 \Lambda e^{-1/(10 t)} \le C_1 \Lambda e^{-1/(20 r_\win^2)} < \frac{1}{8}\varepsilon_\White$) from $s_\ell$ to every $X = (y, s) \in K'' \times J_\ell$ and $0 < \rho \le r_\win$, and we infer that $\Theta_{g_{\lambda_i}}(\cM^{\lambda_i}, X, \rho) < 1 + \frac{1}{2}\varepsilon_\White$ uniformly on $K'' \times [a'', b']$ for large $i$. By unit-regularity and~\cite[Propositions~2.10 and~3.2(1)]{Whi05} the flow $\cM^{\lambda_i}$ is smooth on $K'' \times [a'', b']$ for large $i$. Repeating the point-picking proof of Lemma~\ref{lem:point-picking} on $K'' \times [a'', b']$ with parabolic distance capped at $r_\win$, we derive uniform $K_{2,\alpha}^{g_{\lambda_i}}$ and Schauder bounds on $K' \times [a', b']$, including on $\{s = a'\}$, so $\cM^{\lambda_i} \to \cS$ in $C^\infty(K' \times [a', b'])$ with multiplicity one.
+
+We now prove the three assertions of Lemma~\ref{lem:curved-vel}.
+\begin{enumerate}
+  \item In normal coordinates the equation $\partial_t F = H_g$ turns $X(\tau) = e^{\tau/2} F(t_0 - e^{-\tau})$ into $\partial_\tau X = H_{g_\tau}(X) + \frac{1}{2} X$ up to tangential reparametrization. From the uniform $C^2$ bounds of Proposition~\ref{prop:comparison} on $K'$ we see that the Euclidean normal speed agrees with $\langle \Phi_{g_\tau}, \nu_M^{g_\tau} \rangle_{g_\tau}$ up to $O(e^{-\tau}(1 + |X|^3)(1 + |H_{g_\tau}|)) = O(e^{-\tau})$. We differentiate $P(v(\cdot, \tau))$ and integrate over $[\tau_j, \tau_{j+1}] \subset [\tau_\shift + j, \tau_\shift + j + 2]$ to deduce~\eqref{eq:curved-vel}.
+  \item This follows from~\eqref{eq:gtau-1}--\eqref{eq:gtau-2}, $R_j \le \sqrt{4(\tau_\shift + j)}$, $R_{j+1} \le \min\{Q r_j, r_{j+1}\}$, and
+  \[
+    R_{j+1} e^{-(\tau_\shift + j)} \le \sqrt{4(\tau_\shift + j + 1)}\, e^{-(\tau_\shift + j)} \le C e^{-\tau_\shift/2}.
+  \]
+  For $\tau_\shift$ large we have $\sqrt{(\tau_\shift + j + 1)/(\tau_\shift + j)} < Q$, so $R_\capsub(j+1) \le Q R_\capsub(j)$ and hence $R_{j+1} = \min\{Q R_j, r_{j+1}, R_\capsub(j+1)\}$.
+  \item Estimate~\eqref{eq:curved-disc-ls} follows from Lemma~\ref{lem:gluing}(3) and monotonicity $\widetilde{E}_{j+1} \le \widetilde{E}(\tau_j)$. We call $j$ \emph{good} if $\max\{e^{-(1-\eta)R_j^2/8},\; e^{-(1-\theta)(\tau_\shift + j)}\} \le \tilde{a}_j^{1-c}$, and \emph{bad} otherwise. Summing $\widetilde{E}_j^p - \widetilde{E}_{j+1}^p \ge c_1 \tilde{a}_j$ over all good indices, we bound $\sum_{j \text{ good}} \tilde{a}_j \le C_6 \widetilde{E}_0^p$. At every bad $j$ we read off from~\eqref{eq:capped-radii} that
+  \[
+    \tilde{a}_j < \max\!\Big\{e^{-h_0 R_j^2},\; e^{-\beta_0(\tau_\shift + j)}\Big\}
+    = \max\!\Big\{e^{-h_0 q^j R_{\mathrm{in}}^2},\; \max_{0 \le i \le j} \tilde{a}_i^{\kappa q^{j-i}},\; e^{-4 h_0(\tau_\shift + j)},\; e^{-\beta_0(\tau_\shift + j)}\Big\}.
+  \]
+  Since $\kappa > 1$ and $0 \le \tilde{a}_j \le \widetilde{E}_0^{1/2} < 1$, the strict bound $\tilde{a}_j^\kappa < \tilde{a}_j$ rules out $i = j$ whenever $\tilde{a}_j > 0$. Thus $\tilde{a}_j \le e^{-h_0 q^j R_{\mathrm{in}}^2} + e^{-\sigma(\tau_\shift + j)} + \sum_{i < j} \tilde{a}_i^{\kappa q^{j-i}}$ for every bad $j$. We sum over $j = 0, \dots, n$, swap sums in the double sum (with $\rho(\widetilde{E}_0^{1/2}) \le \frac{1}{2}$ for $\widetilde{E}_0$ small), and absorb $\frac{1}{2}\sum_{i=0}^n \tilde{a}_i$ into the left-hand side to establish~\eqref{eq:curved-prefix}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Curved compact-shrinker isolation for Theorem~\ref{thm:curved}(3)]
+Suppose that $S$ is compact, hence $R_{\max} \ge 2$ and $R_S := R_{\max} + 1 \ge 3$. We choose $\tau_0 < \infty$ so large that $M(\tau) \cap B_{3 R_S}(0) = \Sigma(\tau) \subset B_{R_S}(0)$ for all $\tau \ge \tau_0$ and that $r_1 := e^{-\tau_0/2}$ obeys the parabolically scaled $C^3$ metric bound
+\[
+  \sum_{k=0}^3 (4 R_S r_1)^k \|\nabla^k(g - g_\Eucl)\|_{C^0(B_{4 R_S r_1}(0))} \le \eta_1,
+\]
+which decays like $O(r_1^2)$ as $r_1 \to 0$. We put $t_1 := t_0 - r_1^2$, $t_2 := \min\{\sup I,\, t_0 + 0.1 r_1^2\}$, $\rho_0 := (2 R_S - 0.5) r_1$, and we form the fixed collar $\cA := \{x : (2 R_S - 0.5) r_1 < |x| < (2 R_S + 0.5) r_1\}$ in geodesic normal coordinates.
+
+For every $q \in \overline{\cA}$ the closed ball $\overline{B_{2.4 r_1}^\Eucl(q)}$ lies inside the empty shell $B_{3 R_S r_1}(0) \setminus \overline{B_{R_S r_1}(0)}$ (since $R_S - 0.5 \ge 2.5 > 2.4$) and misses $\cM_{t_1}$. After we rescale by $r_1^{-1}$, as in Theorem~\ref{thm:pseudoloc} we use the speed-$5$ shrinking sphere $\partial B_{\sqrt{(2.4)^2 - 5 s}}^\Eucl(\hat{q})$ as a strict smooth compact barrier in $(B_{4 R_S}(0), g_{r_1})$; at $s = (t_2 - t_1)/r_1^2 \le 1.1$ its squared radius is still $5.76 - 5.5 = 0.26 > 0$. By weak-set-flow avoidance we have $\cM_t \cap \overline{\cA} = \emptyset$ for all $t \in [t_1, t_2] \cap I$. Finally we repeat the time-independent cutoff $\phi$ and Brakke subtraction that we used in Section~\ref{subsec:isolation}, where we replace $|H|^2$ by $|H_g|_g^2$, use $\cH^2_g(\Sigma_t) = (t_0 - t)(\cH^2_\Eucl(S) + o(1)) \to 0$, and invoke $\Theta_g(\cM, X) \ge 1$ on spacetime support; we conclude that $\cM$ coincides with the single smooth compact connected classical flow $\Sigma_t$ on $B_{\rho_0}^g(x_0) \times ((t_1, t_0) \cap I)$ and is empty on $B_{\rho_0}^g(x_0) \times ((t_0, t_2) \cap I)$.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+{\raggedright
+\begin{thebibliography}{CCMS24}
+\setlength{\itemsep}{1pt plus 0.5pt}
+
+\bibitem[BK24]{BK24}
+R.~H.~Bamler and B.~Kleiner, \emph{On the multiplicity one conjecture for mean curvature flows of surfaces}, preprint, \arxiv{2312.02106v3} (November 2024).
+
+\bibitem[BL26]{BL26}
+R.~H.~Bamler and Y.~Lai, \emph{The PDE--ODI principle and cylindrical mean curvature flows}, preprint, \arxiv{2512.25050v2} (March 2026).
+
+\bibitem[Bra78]{Bra78}
+K.~A.~Brakke, \emph{The Motion of a Surface by Its Mean Curvature}, Mathematical Notes \textbf{20}, Princeton University Press, Princeton, NJ (1978).
+
+\bibitem[CCMS24]{CCMS24}
+O.~Chodosh, K.~Choi, C.~Mantoulidis, and F.~Schulze, \emph{Mean curvature flow with generic initial data}, Invent.\ Math.\ \textbf{237} (2024), 121--220, \arxiv{2003.14344v2}.
+
+\bibitem[CS21]{CS21}
+O.~Chodosh and F.~Schulze, \emph{Uniqueness of asymptotically conical tangent flows}, Duke Math.\ J.\ \textbf{170} (2021), 3601--3657, \arxiv{1901.06369v2}.
+
+\bibitem[CM15]{CM15}
+T.~H.~Colding and W.~P.~Minicozzi~II, \emph{Uniqueness of blowups and \L{}ojasiewicz inequalities}, Ann.\ of Math.\ (2) \textbf{182} (2015), 221--285, \arxiv{1312.4046v2}.
+
+\bibitem[EH91]{EH91}
+K.~Ecker and G.~Huisken, \emph{Interior estimates for hypersurfaces moving by mean curvature}, Invent.\ Math.\ \textbf{105} (1991), 547--569.
+
+\bibitem[Has25]{Has25}
+R.~Haslhofer, \emph{Mean curvature flow through singularities}, preprint, \arxiv{2510.01355v1} (October 2025), submitted to Proc.\ ICM 2026.
+
+\bibitem[HZ25]{HZ25}
+S.~Hirsch and J.~J.~Zhu, \emph{Uniqueness of blowups for forced mean curvature flow}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2025}, no.~4, rnaf023, \arxiv{2310.08005}.
+
+\bibitem[Hui90]{Hui90}
+G.~Huisken, \emph{Asymptotic behavior for singularities of the mean curvature flow}, J.\ Differential Geom.\ \textbf{31} (1990), 285--299.
+
+\bibitem[Ilm94]{Ilm94}
+T.~Ilmanen, \emph{Elliptic regularization and partial regularity for motion by mean curvature}, Mem.\ Amer.\ Math.\ Soc.\ \textbf{108} (1994), no.~520.
+
+\bibitem[Ilm95]{Ilm95}
+T.~Ilmanen, \emph{Singularities of mean curvature flow of surfaces}, 1995, archived as \arxiv{2601.21133v1} (January 2026).
+
+\bibitem[INS19]{INS19}
+T.~Ilmanen, A.~Neves, and F.~Schulze, \emph{On short time existence for the planar network flow}, J.\ Differential Geom.\ \textbf{111} (2019), 39--89, \arxiv{1407.4756v2}.
+
+\bibitem[IW25]{IW25}
+T.~Ilmanen and B.~White, \emph{Fattening in mean curvature flow}, Ars Inven.\ Anal.\ (2025), Paper No.~4, \arxiv{2406.18703}.
+
+\bibitem[OAI26]{OAI26}
+OpenAI, \emph{Uniqueness of tangent flows at the first singular time of embedded surface mean-curvature flow}, preprint (September~24, 2026),\\ \url{https://github.com/openai/math/blob/main/preprints/Tangent-flow-uniqueness-2026-09-24/paper.pdf}
+
+\bibitem[Sch14]{Sch14}
+F.~Schulze, \emph{Uniqueness of compact tangent flows in mean curvature flow}, J.\ Reine Angew.\ Math.\ \textbf{690} (2014), 163--172, \arxiv{1107.4643v3}.
+
+\bibitem[Wan16a]{Wan16a}
+L.~Wang, \emph{Asymptotic structure of self-shrinkers}, preprint, \arxiv{1610.04904v1} (October 2016).
+
+\bibitem[Wan16b]{Wan16b}
+L.~Wang, \emph{Uniqueness of self-similar shrinkers with asymptotically cylindrical ends}, J.\ Reine Angew.\ Math.\ \textbf{715} (2016), 207--230.
+
+\bibitem[Whi00]{Whi00}
+B.~White, \emph{The size of the singular set in mean curvature flow of mean-convex sets}, J.\ Amer.\ Math.\ Soc.\ \textbf{13} (2000), 665--695.
+
+\bibitem[Whi05]{Whi05}
+B.~White, \emph{A local regularity theorem for mean curvature flow}, Ann.\ of Math.\ (2) \textbf{161} (2005), 1487--1519.
+
+\end{thebibliography}
+}
+
+\end{document}

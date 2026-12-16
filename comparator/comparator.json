@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "MCFAllTimesUniqueness",
+  "definition_names": [],
+  "theorem_names": [
+    "MCFAllTimesUniqueness.lem_2_1_loc_mono_algebra_and_gaussian_tails",
+    "MCFAllTimesUniqueness.thm_1_1_density_gap_point_picking_and_barriers",
+    "MCFAllTimesUniqueness.prop_4_1_diverging_slab_margins_and_junctions",
+    "MCFAllTimesUniqueness.sec_5_chebyshev_regular_slice_and_prefix_summability",
+    "MCFAllTimesUniqueness.thm_1_3_delayed_radius_and_polynomial_rates",
+    "MCFAllTimesUniqueness.thm_1_3_empty_collar_and_brakke_subtraction",
+    "MCFAllTimesUniqueness.lem_7_2_gluing_radius_shift_and_curved_forcing",
+    "MCFAllTimesUniqueness.lem_7_3_curved_capped_radii_and_curved_rates",
+    "MCFAllTimesUniqueness.nv_individual_mcf_interfaces",
+    "MCFAllTimesUniqueness.nv_joint_mcf_interface",
+    "MCFAllTimesUniqueness.thm_1_1_curved_weak_pseudolocality",
+    "MCFAllTimesUniqueness.prop_4_1_weak_uniform_comparison",
+    "MCFAllTimesUniqueness.thm_1_2_all_times_uniqueness_R3",
+    "MCFAllTimesUniqueness.thm_1_3_rates_isolation_and_axes",
+    "MCFAllTimesUniqueness.thm_1_4_curved_three_manifold_uniqueness",
+    "MCFAllTimesUniqueness.sec_2_to_7_end_to_end_mcf_uniqueness_pipeline"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

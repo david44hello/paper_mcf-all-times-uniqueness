@@ -1,0 +1,72 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import MCFAllTimesUniquenessTauCeti
+
+-- Module 1: TauCeti Smooth Geodesic Normal Coordinates, Gauss Distance, and Riemannian Gradients (5)
+#check @MCFAllTimesUniquenessTauCeti.exists_geodesic_normal_ball_and_gauss_dist
+#print axioms MCFAllTimesUniquenessTauCeti.exists_geodesic_normal_ball_and_gauss_dist
+#check @MCFAllTimesUniquenessTauCeti.riemannianExp_local_diffeo_and_smooth_log
+#print axioms MCFAllTimesUniquenessTauCeti.riemannianExp_local_diffeo_and_smooth_log
+#check @MCFAllTimesUniquenessTauCeti.riemannian_quartic_cutoff_gradient_quotient
+#print axioms MCFAllTimesUniquenessTauCeti.riemannian_quartic_cutoff_gradient_quotient
+#check @MCFAllTimesUniquenessTauCeti.riemannian_localized_heat_kernel_gradient
+#print axioms MCFAllTimesUniquenessTauCeti.riemannian_localized_heat_kernel_gradient
+#check @MCFAllTimesUniquenessTauCeti.rescaled_normal_metric_perturbation_decay
+#print axioms MCFAllTimesUniquenessTauCeti.rescaled_normal_metric_perturbation_decay
+
+-- Module 2: Smooth Radial Cutoffs, Shrinking-Sphere Barrier ODEs, and Heat-Kernel Derivatives (6)
+#check @MCFAllTimesUniquenessTauCeti.exists_smooth_radial_cutoff_vec3
+#print axioms MCFAllTimesUniquenessTauCeti.exists_smooth_radial_cutoff_vec3
+#check @MCFAllTimesUniquenessTauCeti.exists_empty_collar_smooth_cutoff
+#print axioms MCFAllTimesUniquenessTauCeti.exists_empty_collar_smooth_cutoff
+#check @MCFAllTimesUniquenessTauCeti.exists_tail_gluing_smooth_cutoff
+#print axioms MCFAllTimesUniquenessTauCeti.exists_tail_gluing_smooth_cutoff
+#check @MCFAllTimesUniquenessTauCeti.euclidean_shrinking_sphere_ode
+#print axioms MCFAllTimesUniquenessTauCeti.euclidean_shrinking_sphere_ode
+#check @MCFAllTimesUniquenessTauCeti.curved_speed5_barrier_ode
+#print axioms MCFAllTimesUniquenessTauCeti.curved_speed5_barrier_ode
+#check @MCFAllTimesUniquenessTauCeti.backward_heat_kernel_time_deriv
+#print axioms MCFAllTimesUniquenessTauCeti.backward_heat_kernel_time_deriv
+
+-- Module 3: All-Endpoint Brakke Measure Upgrade for H^2 on sqrt(-s) S (7)
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.scalar
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.scalar
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.shrinking_continuous
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.shrinking_continuous
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.all_endpoints
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.all_endpoints
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times_of_local_energy
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times_of_local_energy
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.scalar_distribution
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.scalar_distribution
+#check @MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times_of_spacetime_limit
+#print axioms MCFAllTimesUniquenessTauCeti.Endpoints.all_negative_times_of_spacetime_limit
+
+-- Module 4: Arbitrary-Order 2D Disk Interpolation and Rescaled Huisken Monotonicity (12)
+#check @MCFAllTimesUniquenessTauCeti.Interpolation.disk_scale
+#print axioms MCFAllTimesUniquenessTauCeti.Interpolation.disk_scale
+#check @MCFAllTimesUniquenessTauCeti.Interpolation.disk_interpolation
+#print axioms MCFAllTimesUniquenessTauCeti.Interpolation.disk_interpolation
+#check @MCFAllTimesUniquenessTauCeti.Interpolation.observation_interpolation
+#print axioms MCFAllTimesUniquenessTauCeti.Interpolation.observation_interpolation
+#check @MCFAllTimesUniquenessTauCeti.Interpolation.observation_decay
+#print axioms MCFAllTimesUniquenessTauCeti.Interpolation.observation_decay
+#check @MCFAllTimesUniquenessTauCeti.Interpolation.finite_chart_decay
+#print axioms MCFAllTimesUniquenessTauCeti.Interpolation.finite_chart_decay
+#check @MCFAllTimesUniquenessTauCeti.Huisken.radial_backward_heat
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.radial_backward_heat
+#check @MCFAllTimesUniquenessTauCeti.Huisken.clock_strictMono
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.clock_strictMono
+#check @MCFAllTimesUniquenessTauCeti.Huisken.scaled_kernel
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.scaled_kernel
+#check @MCFAllTimesUniquenessTauCeti.Huisken.dissipation_substitution
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.dissipation_substitution
+#check @MCFAllTimesUniquenessTauCeti.Huisken.corrected_monotonicity
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.corrected_monotonicity
+#check @MCFAllTimesUniquenessTauCeti.Huisken.rescaled_monotonicity
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.rescaled_monotonicity
+#check @MCFAllTimesUniquenessTauCeti.Huisken.square_completion
+#print axioms MCFAllTimesUniquenessTauCeti.Huisken.square_completion

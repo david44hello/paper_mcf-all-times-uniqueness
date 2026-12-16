@@ -1,0 +1,42 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import MCFAllTimesUniqueness
+
+-- Part 1: 8 Unconditional Pure-Mathlib Core Engines
+#check @MCFAllTimesUniqueness.lem_2_1_loc_mono_algebra_and_gaussian_tails
+#print axioms MCFAllTimesUniqueness.lem_2_1_loc_mono_algebra_and_gaussian_tails
+#check @MCFAllTimesUniqueness.thm_1_1_density_gap_point_picking_and_barriers
+#print axioms MCFAllTimesUniqueness.thm_1_1_density_gap_point_picking_and_barriers
+#check @MCFAllTimesUniqueness.prop_4_1_diverging_slab_margins_and_junctions
+#print axioms MCFAllTimesUniqueness.prop_4_1_diverging_slab_margins_and_junctions
+#check @MCFAllTimesUniqueness.sec_5_chebyshev_regular_slice_and_prefix_summability
+#print axioms MCFAllTimesUniqueness.sec_5_chebyshev_regular_slice_and_prefix_summability
+#check @MCFAllTimesUniqueness.thm_1_3_delayed_radius_and_polynomial_rates
+#print axioms MCFAllTimesUniqueness.thm_1_3_delayed_radius_and_polynomial_rates
+#check @MCFAllTimesUniqueness.thm_1_3_empty_collar_and_brakke_subtraction
+#print axioms MCFAllTimesUniqueness.thm_1_3_empty_collar_and_brakke_subtraction
+#check @MCFAllTimesUniqueness.lem_7_2_gluing_radius_shift_and_curved_forcing
+#print axioms MCFAllTimesUniqueness.lem_7_2_gluing_radius_shift_and_curved_forcing
+#check @MCFAllTimesUniqueness.lem_7_3_curved_capped_radii_and_curved_rates
+#print axioms MCFAllTimesUniqueness.lem_7_3_curved_capped_radii_and_curved_rates
+
+-- Part 2: 2 Constructive Non-Vacuity / Consistency Witnesses
+#check @MCFAllTimesUniqueness.nv_individual_mcf_interfaces
+#print axioms MCFAllTimesUniqueness.nv_individual_mcf_interfaces
+#check @MCFAllTimesUniqueness.nv_joint_mcf_interface
+#print axioms MCFAllTimesUniqueness.nv_joint_mcf_interface
+
+-- Part 3: 6 Conditional Main-Theorem & Section-Pipeline Assemblies
+#check @MCFAllTimesUniqueness.thm_1_1_curved_weak_pseudolocality
+#print axioms MCFAllTimesUniqueness.thm_1_1_curved_weak_pseudolocality
+#check @MCFAllTimesUniqueness.prop_4_1_weak_uniform_comparison
+#print axioms MCFAllTimesUniqueness.prop_4_1_weak_uniform_comparison
+#check @MCFAllTimesUniqueness.thm_1_2_all_times_uniqueness_R3
+#print axioms MCFAllTimesUniqueness.thm_1_2_all_times_uniqueness_R3
+#check @MCFAllTimesUniqueness.thm_1_3_rates_isolation_and_axes
+#print axioms MCFAllTimesUniqueness.thm_1_3_rates_isolation_and_axes
+#check @MCFAllTimesUniqueness.thm_1_4_curved_three_manifold_uniqueness
+#print axioms MCFAllTimesUniqueness.thm_1_4_curved_three_manifold_uniqueness
+#check @MCFAllTimesUniqueness.sec_2_to_7_end_to_end_mcf_uniqueness_pipeline
+#print axioms MCFAllTimesUniqueness.sec_2_to_7_end_to_end_mcf_uniqueness_pipeline
