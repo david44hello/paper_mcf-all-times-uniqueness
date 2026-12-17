@@ -2,6 +2,7 @@
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v1.14` (December 16, 2026)  
+**Hexagon:** [hexagon:2612.03106](https://hexagonmath.org/2612.03106)  
 **Zenodo Concept DOI:** [10.5281/zenodo.25308404](https://doi.org/10.5281/zenodo.25308404)
 
 This repository contains the frozen manuscript (`v1.14`), public LaTeX source, and Lean 4 formalization companions (`lean/`, `comparator/`, and `lean_tauceti/`) for *Tangent Flows Are Unique at All Singular Times in Surface Mean Curvature Flow*.
