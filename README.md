@@ -1,62 +1,49 @@
 # Tangent Flows Are Unique at All Singular Times in Surface Mean Curvature Flow
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v2  
+**Version:** `v3` (2026-12-24)  
 **Permanent record:** https://mathpreprints.org/MNBTL.PQWVV  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25542499  
-**Hexagon:** [hexagon:2612.03106](https://hexagonmath.org/2612.03106)  
-**Zenodo Concept DOI:** [10.5281/zenodo.25308404](https://doi.org/10.5281/zenodo.25308404)
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25612353  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25308404  
+**Hexagon Math:** https://hexagonmath.org/2612.03106
 
-This repository contains the frozen manuscript (`v2`), public LaTeX source, and Lean 4 formalization companions (`lean/`, `comparator/`, and `lean_tauceti/`) for *Tangent Flows Are Unique at All Singular Times in Surface Mean Curvature Flow*.
+## Abstract
 
-## Summary
-
-For every bounded almost-regular mean curvature flow in three-dimensional Euclidean space starting from a smooth compact connected embedded surface — including the innermost flow, the outermost flow, and any non-fattening level-set flow — we prove that the backward tangent flow is unique in fixed ambient coordinates at every singular point and every singular time, even after earlier neck-pinches or topological changes, without assuming that the round cylinder is the only shrinker with a cylindrical end. The main tool is a graphical pseudolocality theorem for weak flows in curved metrics proved directly without Nash embedding, yielding polynomial convergence rates, smooth graphical convergence on slowly growing rescaled balls, two-sided isolation of compact singularities, and the corresponding theorems in complete bounded-geometry Riemannian three-manifolds whenever every tangent flow is smooth with multiplicity one and separated ends.
-
-## Repository Contents
-
-| Path | Description |
-| --- | --- |
-| `paper/mcf_all_times_uniqueness_v2.pdf` | Frozen `v2` manuscript PDF (31 pages) |
-| `paper/mcf_all_times_uniqueness_v2.tex` | Public LaTeX source for `v2` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) core formalization (`8` unconditional core engines + `2` constructive consistency witnesses + `6` conditional assembly templates = `16` mapped declarations, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file and configuration (`nanoda 0.4.32`) for `lean/` |
-| `lean_tauceti/` | Extended companion module (`30` unconditional `PROVED` theorems across `4` standalone modules, `0` custom axioms, built on pinned `TauCeti` `040e460d`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+Let M be a bounded almost-regular mean curvature flow in R^3 that starts from a smooth compact connected embedded surface, such as the innermost flow, the outermost flow, or any non-fattening level-set flow. At every singular point and every singular time we prove that the backward tangent flow is unique in fixed ambient coordinates even after earlier neck-pinches or topological changes. We thus settle the backward part of the tangent-flow uniqueness conjecture without assuming that the round cylinder is the only shrinker with a cylindrical end. Our main tool is a graphical pseudolocality theorem for weak flows in curved metrics that we prove directly without Nash embedding. From it we derive polynomial convergence rates, smooth graphical convergence on slowly growing rescaled balls, and two-sided isolation of compact singularities. In complete bounded-geometry Riemannian three-manifolds we establish the same results whenever every tangent flow is smooth with multiplicity one and separated ends.
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_mcf-all-times-uniqueness/tree/v1.14/lean (checked with `lake comparator` using `nanoda` 0.4.32). 10 of 16 checked statements are proved unconditionally (eight groups of general estimates about numbers, functions, and measures, which the proofs of the main theorems use, and two consistency checks of the inputs), and 6 (abstract versions of Theorems 1.1–1.4 and Proposition 4.1, and their combination) are proved from cited regularity and uniqueness results and estimates for the flows that this paper proves by hand, which for Theorem 1.1 and Proposition 4.1 already contain the derivative bounds and the vanishing error modulus, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.1, Theorem 1.2, Theorem 1.3, Theorem 1.4, and Proposition 4.1 are not formalized as stated.
+Lean 4 source: https://github.com/david44hello/paper_mcf-all-times-uniqueness/tree/v1.14/lean (checked with lake comparator using nanoda 0.4.32). 10 of 16 checked statements are proved unconditionally (eight groups of general estimates about numbers, functions, and measures, which the proofs of the main theorems use, and two consistency checks of the inputs), and 6 (abstract versions of Theorems 1.1–1.4 and Proposition 4.1, and their combination) are proved from cited regularity and uniqueness results and estimates for the flows that this paper proves by hand, which for Theorem 1.1 and Proposition 4.1 already contain the derivative bounds and the vanishing error modulus, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.1, Theorem 1.2, Theorem 1.3, Theorem 1.4, and Proposition 4.1 are not formalized as stated.
 
-In more detail:
+## What was wrong in version 2
 
-- **Pure-Mathlib core (`lean/` & `comparator/` — `16` mapped declarations, `0` custom axioms):** Verifies `8` unconditional quantitative and measure-theoretic core engines and `2` constructive consistency witnesses from Lean's three standard axioms alone, together with `6` abstract metric-space assembly templates parameterized by explicit typed interfaces for the flow-level and cited inputs; checked with `lake comparator` using `nanoda 0.4.32`.
-- **Extended companion module (`lean_tauceti/` — `30` unconditional `PROVED` theorems, `0` custom axioms):** Builds from the same three standard axioms on pinned `TauCeti` (`040e460d`), covering Riemannian geodesic normal coordinates, smooth compactly supported radial cutoffs and shrinking-sphere barriers, all-endpoint Brakke measure uniqueness, and 2D Gagliardo–Nirenberg interpolation and Huisken monotonicity identities.
-- **Notation bridge:** In the Lean files, `mu` (`μ`) corresponds to the paper's `zeta` (`ζ`) (`Lean mu = paper zeta`).
-- **Scope boundary:** The geometric flow arguments, varifold calculus, Schauder estimates, and cited regularity inputs remain in the paper.
+Version 3 repairs internal proof steps in two places while leaving all main theorems, hypotheses, constants, figures, title, and abstract unchanged:
 
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean_tauceti/README.md`](lean_tauceti/README.md), and [`lean_tauceti/AUDIT.md`](lean_tauceti/AUDIT.md) for verification instructions and theorem-by-theorem maps.
+- **One-sided parabolic Schauder estimates up to s = 0 (Lemma A.1 and Lemma A.2):** Version 2 applied interior parabolic Schauder estimates to a smooth extension past s = 0 as though the extension solved mean curvature flow for s > 0. Version 3 applies one-sided interior parabolic Schauder estimates on backward parabolic cylinders directly up to s = 0 (whose top slice is not part of the parabolic boundary), uses the bounded C^(3,α) extension past s = 0 solely for compactness, and clarifies the rotation-invariant scale covariance in Lemma A.1.
+- **Terminal-slice exclusion at t = t₀ (Theorem 1.3(3) and Theorem 1.4(3)):** Version 2 relied only on closedness of the support to exclude points y ≠ x₀ on the terminal slice t = t₀. Version 3 replaces this with backward-density exclusion: any y ≠ x₀ in the neighborhood admits a fixed ball missed by the flow for all t < t₀ sufficiently close to t₀, forcing backward Gaussian density 0 and contradicting density ≥ 1 on the support.
+- **Chronology footnote:** Corrected the printed `v2` release minute in Footnote 1 from `20:25 UTC` to the exact Zenodo publication minute `20:49 UTC`, and added the `v3` entry.
 
-## How to Verify
+## Contents
 
-```bash
-cd lean
-lake build
-```
+- `paper/mcf_all_times_uniqueness_v3.pdf`: the paper (v3, 31 pages).
+- `paper/mcf_all_times_uniqueness_v3.tex`: its LaTeX source.
+- `lean/` and `comparator/`: the Lean 4 formalization.
+- `lean_tauceti/`: extended companion Lean 4 module (30 unconditional theorems across 4 standalone modules, 0 custom axioms).
+- `SHA256SUMS`: checksums of the files.
 
-For the comparator check, see [`comparator/README.md`](comparator/README.md). For the extended companion module, see [`lean_tauceti/README.md`](lean_tauceti/README.md).
+Earlier versions remain available at their tags.
 
 ## License
 
-- Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companions, comparator configuration, and repository documentation (`lean/`, `comparator/`, `lean_tauceti/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-22 20:50:35 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981229** (`2026-12-22 21:34:03 UTC`)
+- **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_mcf-all-times-uniqueness/blob/main/timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_mcf-all-times-uniqueness/blob/main/timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-22 20:50:35 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981229** (`2026-12-22 21:34:03 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
